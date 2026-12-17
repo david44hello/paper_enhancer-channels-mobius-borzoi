@@ -1,0 +1,616 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor,microtype,needspace}
+\usepackage[noadjust]{cite}
+\usepackage[margin=0.90in]{geometry}
+\raggedbottom
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.55}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={Mammalian Enhancers Use at Least Three Channels While Zero-Shot Borzoi Collapses to One},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem*{theorem1A}{Theorem 1A}
+\newtheorem*{theorem1B}{Theorem 1B}
+\newtheorem*{theorem2}{Theorem 2}
+\newtheorem*{theorem3A}{Theorem 3A}
+\newtheorem*{theorem3B}{Theorem 3B}
+\newtheorem*{theorem4A}{Theorem 4A}
+\newtheorem*{theorem4B}{Theorem 4B}
+\newtheorem*{theorem5}{Theorem 5}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{question}{Open Question}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\corr}{corr}
+\DeclareMathOperator{\MAD}{MAD}
+\DeclareMathOperator{\CR}{CR}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\src}{src}
+\DeclareMathOperator{\signrank}{sign\text{-}rank}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\RP}{\mathbb{RP}}
+\newcommand{\Ndist}{\mathcal{N}}
+\newcommand{\Eset}{\mathcal{E}}
+\newcommand{\Pset}{\mathcal{P}}
+\newcommand{\Ttier}{\mathcal{T}}
+\newcommand{\Yfour}{\mathcal{Y}_4}
+\newcommand{\Fmodel}{\mathcal{F}}
+\newcommand{\Hnull}{\mathcal{H}_0}
+\newcommand{\Halt}{\mathcal{H}_1}
+\newcommand{\TPGL}{T_{\mathrm{PGL}_2}}
+\newcommand{\QPGL}{Q_{\mathrm{PGL}_2}}
+\newcommand{\ZPGL}{Z_{\mathrm{PGL}_2}}
+\newcommand{\FreeIso}{\textsf{FreeIso}}
+\newcommand{\Borzoi}{\textsf{Borzoi}}
+
+\title[Mammalian Enhancer Channels and Borzoi Collapse]{Mammalian Enhancers Use at Least Three Channels While Zero-Shot Borzoi Collapses to One}
+\author[Dave Goel]{Dave Goel}
+\subjclass[2020]{Primary 92C40, 92D10; Secondary 14N05, 52A35, 62C20, 62P10}
+\keywords{enhancer--promoter compatibility, Kirchhoff matrix-tree theorem, projective linear group, Radon bipartition, minimax testing, STARR-seq, Borzoi}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+How many independent enhancer channels govern mammalian enhancer--promoter compatibility? Multiplicative scaling accounts for most variance in combinatorial reporter assays, yet a reproducible residual persists. Linear matrix rank cannot separate one-dimensional curved promoter saturation from multi-channel regulation, because nonlinear promoter responses break linear rank. Using Kirchhoff's matrix-tree theorem, we show that any finite Markov promoter cycle with linear enhancer input at one state reduces to a M\"obius map in $\PGL_2(\R)$, at or away from equilibrium. This yields an exact Hadamard rank-$3$ test and separates four kinetic tiers. For general monotone links and signed repression, a Quasilinear Radon-Bipartition Theorem bounds the channel count $r^*$ from below at a matching minimax rate. Re-splitting $5.55$ million human K562 STARR-seq barcodes exposes a $2.2\times$--$6.9\times$ full-pool standard-error understatement in shared-barcode replicates, while native mouse \emph{Tfcp2l1} SuRE screens certify $r^* \ge 3$. On $1{,}440$ chimeric passes and $40$ endogenous \emph{GABPA} edits, Calico's \Borzoi{} captures endogenous motifs yet collapses chimerically to one-dimensional saturation. Selected theoretical results of this paper are formalized in Lean.\footnotemark
+\end{abstract}
+\footnotetext{The formalized parts of Theorems 1A, 1B, 2, 3A, 3B and 5 and the point-value Radon witnesses of Tables 3 and 4 are proved in Lean 4 and checked with lake comparator using nanoda 0.4.32. They follow from Lean's standard axioms, and the lower bound of Theorem 3B for Models A and B also uses Forster's sign-rank theorem as an explicit hypothesis; the Markov chain tree theorem used for Theorem 1A is proved as well. Theorems 4A and 4B and the data analyses are not formalized. Lean source: \url{https://github.com/david44hello/paper_enhancer-channels-mobius-borzoi/tree/v1/lean}}
+
+\section{Introduction}\label{sec:intro}
+
+Combinatorial mammalian reporter assays are strongly multiplicative. In Bergman et al.'s $1{,}000 \times 1{,}000$ human K562 ExP STARR-seq screen~\cite{Bergman2022}, Martinez-Ara et al.'s mouse ESC SuRE libraries~\cite{MartinezAra2022,MartinezAra2024}, and genomic distance assays~\cite{Zuin2022,Fulco2019,HongCohen2022}, a simple product $Y_{ep} \approx u_e v_p$ captures $80\%$--$96\%$ of the log-activity variance. The residual $2.5\%$--$20\%$ separates housekeeping promoters (\emph{GABPA}, \emph{YY1}, CpG islands) from developmental promoters (TATA, DPE). Two mechanisms can produce this residual, and matrix rank does not distinguish them. Suppose every enhancer has only a scalar activity $u_e \ge 0$. Promoter-specific basal rates $a_p$ or saturation constants $c_p$ (as in two-state telegraph bursting~\cite{PeccoudYcart1995}, Shea--Ackers binding~\cite{SheaAckers1985}, or nonlinear contact--transcription curves~\cite{Zuin2022}) still yield full-rank tables in linear and log coordinates. Multi-cofactor compatibility behaves differently: no single ordering of enhancers can reproduce the matrix under any monotone promoter response curve.
+
+We apply the same link-invariant tests to long-context neural sequence models, including Calico's \Borzoi{}~\cite{Linder2025} and DeepMind's Enformer~\cite{Avsec2021}. Both predict reference-genome expression well across genes, while performing poorly on personal-genome variants~\cite{Sasse2023,Huang2023}. Scoring recombined enhancer--promoter pairs tests directly whether \Borzoi{} learns multi-channel compatibility or reduces chimeric residuals to one-dimensional saturation, without depending on promoter rescaling or monotone calibration links.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figs/fig1_before_after.pdf}
+\caption{Separating one-dimensional promoter saturation from multi-cofactor specificity across mammalian combinatorial reporter screens. \textbf{(a)}~Prior models: multiplicative scaling (Tier~1) leaves an unresolved non-multiplicative gap ($2.3\%$--$18.7\%$ of total $R^2$) in which promoter saturation and multi-cofactor regulation are indistinguishable. \textbf{(b)}~This paper: on the identical four datasets and horizontal scale, exact $\PGL_2^+$ saturation (Tier~2) and arbitrary monotone one-dimensional kinetics (Tier~2B \FreeIso{}) account for a minority of the residual gap in native human K562 $1\mathrm{K}\times 1\mathrm{K}$ (where bilinear Rank-3 captures $60.0\%$, $2.8\times$ Tier~2B), while Quasilinear Radon-Bipartition witnesses certify $r^* \ge 2$ on disjoint human K562 barcodes and $r^* \ge 3$ on native mouse \emph{Tfcp2l1}.}
+\label{fig:before_after}
+\end{figure}
+
+Figure~\ref{fig:before_after} and Table~\ref{tab:overview} lay out our main results across five parts:
+
+\begin{enumerate}
+\item \textbf{King--Altman rational collapse and $\PGL_2^+(\R)$ characterization (Section~\ref{sec:pgl2}, Theorems~1A--1B).} By Kirchhoff's matrix-tree theorem~\cite{KingAltman1956,Estrada2016}, any finite equilibrium or driven promoter cycle whose enhancer input enters linearly at one state obeys $Y_{ep} = (a_p + b_p u_e)/(1 + c_p u_e)$. On the activating branch ($b_p - a_p c_p > 0$), this holds iff Hadamard rank-$3$ nullspaces satisfy $\det g_{pq} > 0$, columns are pole-free comonotonic, and cross-ratios match; an explicit $\RP^1$ pole-relocation map produces positive physical parameters.
+\item \textbf{Four-tier kinetic hierarchy (Section~\ref{sec:hierarchy}, Theorem~2).} On positive matrices with at least four distinct values per column, $\Ttier_1 \subsetneq \Ttier_2 \subsetneq \Ttier_{2\mathrm{B}} \subsetneq \Yfour$. A three-state Pol~II recruitment and pause-release cycle of irreducible degree $(2,2)$ separates single-step saturation ($\Ttier_2$) from strictly increasing multi-step 1D kinetics ($\Ttier_{2\mathrm{B}}$), while rank reversals separate $\Ttier_{2\mathrm{B}}$ from multi-axis regulation.
+\item \textbf{Quasilinear Radon-Bipartition bounds, minimax rate, and projective testing (Section~\ref{sec:radon}, Theorems~3A--4B).} By Radon's theorem~\cite{Radon1921}, separating all $2^d - 1$ bipartitions of $d+1$ enhancers certifies $r^* \ge d$ across the quasilinear $r$-cofactor class (covering discontinuous signed linear-index models and rational $r$-cofactor King--Altman models). We prove the matching Gale-duality minimax rate $\Theta(\sigma\sqrt{(d + \log(1/\alpha))/B})$ and derive a symmetric projective profile-likelihood statistic ($\QPGL$, implemented bidirectionally as $\TPGL$).
+\item \textbf{Mammalian atlas and barcode pseudo-replication (Section~\ref{sec:atlas}).} In human \texttt{GSE184426} ($5.55$ million barcodes) and mouse \texttt{GSE186265}, shared-barcode technical RNA replicates inflate half-split SD by $3.1\times$--$9.7\times$ ($2.2\times$--$6.9\times$ full-pool SE understatement). Disjoint human \texttt{100x100} plasmid barcodes certify $r^* \ge 2$, and a native $4 \times 6$ mouse \emph{Tfcp2l1} submatrix certifies $r^* \ge 3$. Human residuals align with two orthogonal core-promoter motif axes (\emph{GABPA} vs.\ \emph{Sp1}/GC and \emph{YY1} vs.\ CpG), and disjoint-barcode \texttt{+GABPA} insertions break Tier~2.
+\item \textbf{Chimeric and endogenous \Borzoi{} audit (Section~\ref{sec:borzoi}, Theorem~5).} Theorem~5 proves calibration-link invariance for our ordinal and projective tests. Across $1{,}440$ chimeric $524{,}288$-bp passes (plus $48$ promoter-only baselines) in two neutral backgrounds on \Borzoi{} replicate~0, alongside $40$ endogenous \texttt{hg38} \emph{GABPA} edits on the four-replicate \Borzoi{} ensemble, \Borzoi{} captures endogenous \emph{GABPA} grammar ($p = 3.18 \times 10^{-5}$), whereas its chimeric residuals collapse to one-dimensional saturation with near-zero correlation to K562 cells.
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of theoretical and empirical results compared against prior methodology.}
+\label{tab:overview}
+\renewcommand{\arraystretch}{1.16}
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+\textbf{Question} & \textbf{Prior Status} & \textbf{This Paper} \\
+\midrule
+1D kinetic saturation vs.\ multi-cofactor rank & Nonlinear saturation breaks linear/log rank; no exact observable boundary for driven cycles & Exact King--Altman collapse to $\PGL_2(\R)$, Hadamard rank-$3$ iff law, and strict chain $\Ttier_1 \subsetneq \Ttier_2 \subsetneq \Ttier_{2\mathrm{B}} \subsetneq \Yfour$ (Theorems~1A--2) \\
+\addlinespace[3pt]
+Link- and sign-immune cofactor dimension $r^*$ & $2 \times 2$ swaps assume all-activating promoters; no nonparametric $r^* \ge 3$ lower bound & Quasilinear Radon-Bipartition theorem certifying $r^* \ge d$ with matching minimax rate $\Theta(\sigma\sqrt{(d+\log(1/\alpha))/B})$ (Theorems~3A--4B) \\
+\addlinespace[3pt]
+Mammalian combinatorial screens & Technical RNA splits understate barcode noise; exact channel count $r^*$ open & $2.2\times$--$6.9\times$ SE understatement quantified; certified $r^* \ge 2$ (disjoint human \texttt{100x100}) and native $r^* \ge 3$ (mouse \emph{Tfcp2l1}, $7/7$ cuts, $\min Z = 4.77$) \\
+\addlinespace[3pt]
+Long-context sequence models (\Borzoi{}) & Strong cross-gene accuracy; multi-cofactor chimeric specificity untested & Sharp endogenous \emph{GABPA} grammar ($p = 3.18 \times 10^{-5}$), yet chimeric 1D saturation dominance ($0/180$ $\TPGL$ rej., $r_{\mathrm{corr}} \in [-0.068, +0.077]$ vs.\ K562) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{King--Altman Rational Collapse and Observable \texorpdfstring{$\PGL_2^+(\R)$}{PGL2+(R)} Characterization}\label{sec:pgl2}
+
+Let $\Eset = \{1, \dots, E\}$ ($E \ge 4$) be a finite set of enhancers and $\Pset = \{1, \dots, P\}$ ($P \ge 2$) a finite set of promoters, with positive steady-state activity matrix $Y = (Y_{ep}) \in \R_{>0}^{E \times P}$. For four distinct real numbers $y_1, y_2, y_3, y_4$, define their cross-ratio as
+\[
+\CR(y_1, y_2;\, y_3, y_4) \;:=\; \frac{(y_1 - y_3)(y_2 - y_4)}{(y_1 - y_4)(y_2 - y_3)}.
+\]
+Denote by $\PGL_2^+(\R)$ the group of orientation-preserving real M\"obius transformations $g(y) = (\alpha y + \beta)/(\gamma y + \delta)$ with $\det g := \alpha\delta - \beta\gamma > 0$.
+
+\begin{theorem1A}[King--Altman rational collapse in arbitrary non-equilibrium promoter cycles]\label{thm:1A}
+Let $G_p = (V_p, \mathcal{A}_p)$ be any finite strongly connected directed Markov graph of $S_p \ge 2$ promoter states. Arbitrary non-equilibrium ATP or GTP cycle affinities are allowed, with no detailed-balance restriction. Fix one state $u^* \in V_p$, and suppose enhancer $e$ acts through a scalar strength $u_e \ge 0$ entering linearly on any nonempty subset $\mathcal{A}_p^{\mathrm{out}}(u^*) \subseteq \{\ell \in \mathcal{A}_p : \src(\ell) = u^*\}$ of outgoing edges from $u^*$:
+\[
+k_\ell(e, p) \;=\; k_\ell^{(0)}(p) + \gamma_{\ell, p}\,u_e \qquad \bigl(\ell \in \mathcal{A}_p^{\mathrm{out}}(u^*),\; k_\ell^{(0)}(p) \ge 0,\; \gamma_{\ell, p} \ge 0\bigr).
+\]
+All other transition rates $k_{\ell'}(p) > 0$ ($\src(\ell') \neq u^*$) depend only on promoter $p$. Let transcriptional output be any nonnegative linear combination of steady-state occupancies $\pi_s(e, p)$ and productive initiation fluxes:
+\[
+Y_{ep} \;=\; \sum_{s \in V_p} r_s(p)\,\pi_s(e, p) \;+\; \sum_{\ell \in \mathcal{A}_p} \phi_\ell(p)\,k_\ell(e, p)\,\pi_{\src(\ell)}(e, p), \qquad r_s(p), \phi_\ell(p) \ge 0.
+\]
+Then the following hold:
+\begin{enumerate}
+\item \emph{(Exact degree-$(1,1)$ rational collapse and orientation trichotomy.)} For each promoter $p$, there exist constants $a_p, b_p, c_p \ge 0$ with $1 + c_p u_e > 0$ such that
+\begin{equation}\label{eq:mobius_form}
+Y_{ep} \;=\; \frac{a_p + b_p u_e}{1 + c_p u_e} \qquad \text{for all } e \in \Eset.
+\end{equation}
+The sign of $\Delta_p := b_p - a_p c_p$ splits promoters into three regimes: activating ($\Delta_p > 0$, strictly increasing in $\PGL_2^+(\R)$), repressing ($\Delta_p < 0$, strictly decreasing, such as a two-state chain $A \to B = 1 + u$, $B \to A = 1$ reading out state $A$, which gives $Y = 1/(2+u)$), and constitutive ($\Delta_p = 0$, constant). The activating subclass strictly contains multiplicative scaling ($a_p = c_p = 0$), additive basal-plus-enhancer scaling ($c_p = 0$), two-state telegraph bursting, equilibrium Shea--Ackers single-site recruitment, and arbitrary $S_p$-state driven promoter cycles with activating single-state input.
+\item \emph{(Multi-state degree-$(m,m)$ bound.)} Suppose instead that enhancer $e$ linearly modulates outgoing edges from $m \ge 1$ distinct promoter states $\{u_1^*, \dots, u_m^*\} \subseteq V_p$, with strictly positive modulated edge rates $k_\ell(e, p) > 0$ ensuring a unique stationary distribution ($Z_p(e) > 0$). Then $Y_{ep} = P_{\mathrm{num},p}(u_e)/Q_{\mathrm{den},p}(u_e)$, where both $P_{\mathrm{num},p}$ and $Q_{\mathrm{den},p}$ have nonnegative coefficients and degree at most $m$ in $u_e$.
+\end{enumerate}
+\end{theorem1A}
+
+\begin{proof}
+By Kirchhoff's matrix-tree theorem~\cite{KingAltman1956,Estrada2016}, $\pi_s(e, p) = \rho_s(e, p)/Z_p(e)$ with $Z_p(e) = \sum_{s \in V_p} \rho_s(e, p) > 0$ and $\rho_s(e, p) = \allowbreak\sum_{T \in \Theta_s(G_p)} \prod_{\ell \in T} k_\ell(e, p)$, where $\Theta_s(G_p)$ is the set of directed spanning trees rooted at $s$. Each tree $T \in \Theta_s(G_p)$ has out-degree $0$ at $s$ and out-degree $1$ at every $w \neq s$.
+
+For $s = u^*$, no tree in $\Theta_{u^*}(G_p)$ uses an edge leaving $u^*$, so $\rho_{u^*}(e, p) \equiv \rho_{u^*}^{(0)}(p) > 0$ is independent of $u_e$. For $s \neq u^*$, every tree in $\Theta_s(G_p)$ uses exactly one edge leaving $u^*$, making $\rho_s(e, p)$ affine in $u_e$ with nonnegative coefficients. The same holds for the flux sum: an initiation edge out of $u^*$ contributes $k_\ell(e,p)\rho_{u^*}^{(0)}(p)$, which is affine in $u_e$, and one out of $s \neq u^*$ contributes $k_{\ell'}(p)\rho_s(e,p)$, also affine in $u_e$. Summing gives $N_p(u_e) = \tilde a_p + \tilde b_p u_e$ and $Z_p(u_e) = D_{0,p} + D_{1,p} u_e$ with $D_{0,p} \ge \rho_{u^*}^{(0)}(p) > 0$. Dividing by $D_{0,p}$ gives~\eqref{eq:mobius_form}; differentiating gives $Y'_{ep}(u_e) = (b_p - a_p c_p)/(1 + c_p u_e)^2$, separating the three cases.
+
+For part~(2), any spanning tree contains at most one outgoing edge from each $u_j^* \in \{u_1^*, \dots, u_m^*\}$. An initiation edge out of $u_j^*$ multiplies $\rho_{u_j^*}$, whose trees omit edges leaving $u_j^*$, so both numerator and denominator have degree at most $m$ in $u_e$.
+\end{proof}
+
+\begin{theorem1B}[Observable iff characterization of the activating subclass and $\RP^1$ physical realizability]\label{thm:1B}
+Let $Y \in \R_{>0}^{E \times P}$ ($E \ge 4$, $P \ge 2$) be a positive activity matrix whose columns $\mathbf{Y}_{\cdot p}$ each take at least $4$ distinct values. For each promoter pair $(p, q)$, form the $E \times 4$ Hadamard-lifted matrix
+\[
+M_{pq} \;:=\; \bigl[\mathbf{1},\;\; \mathbf{Y}_{\cdot p},\;\; \mathbf{Y}_{\cdot q},\;\; \mathbf{Y}_{\cdot p} \odot \mathbf{Y}_{\cdot q}\bigr] \in \R^{E \times 4}.
+\]
+Then the following four statements are equivalent:
+\begin{enumerate}
+\item \emph{(Activating positive-coefficient King--Altman realization.)} There exist latent strengths $u_e \ge 0$ and strictly positive parameters $a_p, b_p, c_p > 0$ with $b_p - a_p c_p > 0$ such that $Y_{ep} = (a_p + b_p u_e)/(1 + c_p u_e)$ for all $(e, p)$.
+\item \emph{(Pole-free $\PGL_2^+(\R)$ latent realization.)} There exist $u_e \in \R$ and maps $g_p \in \PGL_2^+(\R)$ without poles on $[\min_e u_e, \max_e u_e]$ such that $Y_{ep} = g_p(u_e)$ for all $(e, p)$.
+\item \emph{(Hadamard rank-$3$ ideal and orientation.)} For each promoter pair $(p, q)$, we have $\rank(M_{pq}) = 3$, so $\ker(M_{pq})$ is spanned by a unique (up to scaling) null vector $(-\beta_{pq}, -\alpha_{pq}, \delta_{pq}, \gamma_{pq})^\top$ defining $g_{pq}(y) = (\alpha_{pq} y + \beta_{pq})/(\gamma_{pq} y + \delta_{pq})$ with $\det g_{pq} := \alpha_{pq}\delta_{pq} - \beta_{pq}\gamma_{pq} > 0$. In addition, $\gamma_{pq} Y_{ep} + \delta_{pq}$ stays nonzero with constant sign across all $e \in \Eset$, which means $\mathbf{Y}_{\cdot p}$ and $\mathbf{Y}_{\cdot q}$ are strictly comonotonic with matching tie classes. Under these two conditions, the \v{C}ech $1$-cocycle identity $g_{pr} = g_{qr} \circ g_{pq}$ holds automatically for every triple $(p, q, r)$.
+\item \emph{(Comonotonic cross-ratio invariance.)} All columns of $Y$ are strictly comonotonic with matching tie classes, and for every promoter pair $(p, q)$ and every four enhancers taking distinct values in column $p$,
+\[
+\CR(Y_{e_1 p}, Y_{e_2 p};\, Y_{e_3 p}, Y_{e_4 p}) \;=\; \CR(Y_{e_1 q}, Y_{e_2 q};\, Y_{e_3 q}, Y_{e_4 q}).
+\]
+\end{enumerate}
+When~(1)--(4) hold, $\mathbf{u}$ is identified up to the three-parameter group $\PGL_2^+(\R)$. The physical realizations ($u_e \ge 0$ and $a_p, b_p, c_p > 0$ for all $p$) contain a three-dimensional gauge family parameterized by $(\lambda, s, V_*)$, where $\lambda > 0$, $V_* \in (V_{\max}, V_{\mathrm{pole}}^+)$, and $0 \le s < s_{\max}(\lambda, V_*)$ (with $s_{\max}(\lambda, V_*) > 0$ keeping every pole negative and every intercept positive). Within this family, fixing the boundary gauge $\min_e u_e = 0$ ($s = 0$) leaves an open two-parameter family $(\lambda, V_*)$.
+\end{theorem1B}
+
+\begin{proof}
+Clearly $(1) \Rightarrow (2)$ because $-1/c_p < 0 \le \min_e u_e$. For $(2) \Rightarrow (3)$, let $g_{pq} := g_q \circ g_p^{-1} \in \PGL_2^+(\R)$. Clearing its constant-sign denominator yields $(-\beta, -\alpha, \delta, \gamma)^\top \in \ker(M_{pq})$, so $\rank(M_{pq}) \le 3$. When $\gamma = 0$, $Y_{eq} = a Y_{ep} + b$ ($a > 0$), so the columns of $M_{pq}$ span $\{\mathbf{1}, \mathbf{Y}_{\cdot p}, \mathbf{Y}_{\cdot p}^2\}$ and have rank $3$ on three or more distinct entries by Vandermonde. Suppose $\gamma \neq 0$ and a second independent null vector exists. Eliminating $Y_{ep} Y_{eq}$ against $(-\beta, -\alpha, \delta, \gamma)^\top$ gives a nontrivial affine relation $c_0 + c_1 Y_{ep} + c_2 Y_{eq} = 0$. Substituting $Y_{eq} = (\alpha Y_{ep} + \beta)/(\gamma Y_{ep} + \delta)$ yields $(c_1\gamma) Y_{ep}^2 + (c_0\gamma + c_1\delta + c_2\alpha)Y_{ep} + (c_0\delta + c_2\beta) = 0$ at three or more distinct points. Every coefficient must vanish, forcing $c_1 = 0$ and hence $c_0 = c_2 = 0$ since $\det g_{pq} > 0$, a contradiction. Thus $\rank(M_{pq}) = 3$, and agreement at three distinct points gives $g_{qr} \circ g_{pq} = g_{pr}$ in $\PGL_2^+(\R)$.
+
+Every pole-free map in $\PGL_2^+(\R)$ is strictly increasing and preserves cross-ratios, yielding $(3) \Rightarrow (4)$. Conversely, for $(4) \Rightarrow (3)$, three distinct enhancer values determine a unique $g_{pq} \in \PGL_2^+(\R)$; cross-ratio equality forces $Y_{eq} = g_{pq}(Y_{ep})$ for all $e$, and strict comonotonicity with matching tie classes keeps the pole outside $[\min_e Y_{ep}, \max_e Y_{ep}]$.
+
+To show $(3) \Rightarrow (1)$ by $\RP^1$ pole relocation, pick a reference promoter $p_0$ and let $v_e := Y_{e,p_0} - \min_{e'} Y_{e',p_0} \in [0, V_{\max}]$. Each shifted map $h_p(v) := g_{p_0 p}(v + \min_{e'} Y_{e',p_0}) \in \PGL_2^+(\R)$ has its pole $v_p^*$ outside $[0, V_{\max}]$. Because $\Pset$ is finite, $V_{\mathrm{pole}}^+ := \min(\{v_p^* : v_p^* > V_{\max}\} \cup \{+\infty\}) > V_{\max}$. Given $V_* \in (V_{\max}, V_{\mathrm{pole}}^+)$, $\lambda > 0$, and $s \ge 0$, set
+\[
+u_e \;=\; \psi_{\lambda,s,V_*}(v_e) \;:=\; \lambda\,\frac{v_e}{1 - v_e/V_*} + s \;\ge\; 0.
+\]
+Here $\psi_{\lambda,s,V_*}$ maps $[0, V_{\max}]$ bijectively onto $[s, U_{\max}] \subset [0, \infty)$ and moves every pole $v_p^*$ strictly below $s$: $v_p^* < 0$ makes $1 - v_p^*/V_* > 1$, $v_p^* = \infty$ maps to $s - \lambda V_* < s$, and $v_p^* > V_*$ makes $1 - v_p^*/V_* < 0$ with $v_p^* > 0$. Taking $s = 0$ yields $(1)$ directly: every pole $u_p^* = \psi_{\lambda,0,V_*}(v_p^*)$ is negative ($c_p = -1/u_p^* > 0$), $a_p = h_p(0) = \min_e Y_{ep} > 0$, and $b_p > a_p c_p > 0$.
+
+More generally, write $v_p^{(0)} \in \RP^1$ for the unique zero of $h_p$. Since $h_p(0) > 0$, its image $u_p^{(0)} = \psi_{\lambda,0,V_*}(v_p^{(0)})$ is nonzero. Choosing
+\[
+0 \le s < s_{\max}(\lambda, V_*) \;:=\; \min_{p \in \Pset} \min\Bigl(\bigl|\psi_{\lambda,0,V_*}(v_p^*)\bigr|,\; \bigl\{\bigl|\psi_{\lambda,0,V_*}(v_p^{(0)})\bigr| : \psi_{\lambda,0,V_*}(v_p^{(0)}) < 0\bigr\}\Bigr) > 0
+\]
+keeps $0$ strictly above every shifted pole and every negative shifted zero, so $c_p > 0$, $a_p = h_p(\psi_{\lambda,s,V_*}^{-1}(0)) > 0$, and $b_p > a_p c_p > 0$ for all $p$. Normalizing $\min_e u_e = 0$ sets $s = 0$, leaving the open two-parameter gauge $(\lambda, V_*) \in (0, \infty) \times (V_{\max}, V_{\mathrm{pole}}^+)$.
+\end{proof}
+
+\section{Strict Four-Tier Mechanistic Hierarchy and Multi-Step Separation}\label{sec:hierarchy}
+
+Restrict to the space $\Yfour \subset \R_{>0}^{E \times P}$ ($E, P \ge 4$) of positive activity matrices whose columns each take at least $4$ distinct values. We define four nested classes of activating cis-regulatory matrices:
+\begin{itemize}
+\item \textbf{Tier~1 ($\Ttier_1$, multiplicative / rank-$1$):} $Y_{ep} = u_e v_p$ ($u_e, v_p > 0$), characterized by vanishing $2 \times 2$ minors.
+\item \textbf{Tier~2 ($\Ttier_2$, activating single-step King--Altman / $\PGL_2^+$):} $Y_{ep} = (a_p + b_p u_e)/(1 + c_p u_e)$ ($u_e \ge 0$, $a_p, b_p, c_p \ge 0$, $b_p - a_p c_p > 0$), characterized by Theorem~1B.
+\item \textbf{Tier~2B ($\Ttier_{2\mathrm{B}}$, strictly increasing 1D multi-step / cooperative kinetics):} $Y_{ep} = f_p(u_e)$ for arbitrary strictly increasing functions $f_p \colon \R \to \R_{>0}$, characterized by strict comonotonicity with identical tie classes: $Y_{e_1 p} > Y_{e_2 p} \iff Y_{e_1 q} > Y_{e_2 q}$ for all $e_1, e_2, p, q$. (Allowing weakly non-decreasing $f_p$ relaxes this to absence of strict $2 \times 2$ reversals, $(Y_{e_1 p} - Y_{e_2 p})(Y_{e_1 q} - Y_{e_2 q}) \ge 0$.)
+\item \textbf{Tier~3 ($\Ttier_3$, non-1D-activating compatibility):} $\Yfour \setminus \Ttier_{2\mathrm{B}}$, where any strict $2 \times 2$ rank reversal ($Y_{e_1 p} > Y_{e_2 p}$ and $Y_{e_1 q} < Y_{e_2 q}$) falsifies every activating one-dimensional model in $\Ttier_{2\mathrm{B}}$ (and every weakly non-decreasing 1D model).
+\end{itemize}
+
+\begin{remark}[Activating swaps versus signed cofactor dimension]\label{rem:swaps_vs_signed}
+A single $2 \times 2$ rank reversal certifies $r^* \ge 2$ only within all-activating models, because a single-channel repressing promoter ($\Delta_q < 0$ in Theorem~1A, or $w_q < 0$ in Model~A below) also reverses enhancer order. Certifying $r^* \ge 2$ when arbitrary repression is permitted requires the $3 \times 2$ Radon witness of Theorem~3A.
+\end{remark}
+
+\begin{theorem2}[Strict four-tier inclusion chain and canonical three-state Pol~II witness]\label{thm:2}
+On $\Yfour$ ($E, P \ge 4$), $\Ttier_1 \subsetneq \Ttier_2 \subsetneq \Ttier_{2\mathrm{B}} \subsetneq \Yfour$. Take the three-state Pol~II transcription cycle (unbound $S_0 \xrightarrow{k_{\mathrm{on}}}$ paused $S_1 \xrightarrow{k_{\mathrm{rel}}}$ elongating $S_2 \xrightarrow{k_{\mathrm{term}}} S_0$, with unbinding $S_1 \xrightarrow{k_{\mathrm{off}}} S_0$; all rate constants below are nonnegative and $k_{\mathrm{term}} > 0$). Let enhancer $e$ linearly accelerate both recruitment ($k_{\mathrm{on}} = \alpha_{0,p} + \alpha_{1,p} u_e$) and pause-release ($k_{\mathrm{rel}} = \beta_{0,p} + \beta_{1,p} u_e$). Its exact King--Altman steady-state flux is
+\[
+Y_{ep} \;=\; \frac{k_{\mathrm{term}}\,k_{\mathrm{on}}(u_e)\,k_{\mathrm{rel}}(u_e)}{k_{\mathrm{term}}\bigl(k_{\mathrm{off}} + k_{\mathrm{rel}}(u_e)\bigr) + k_{\mathrm{on}}(u_e)\bigl(k_{\mathrm{term}} + k_{\mathrm{rel}}(u_e)\bigr)}.
+\]
+Pair a recruitment-only promoter $p$ ($\beta_{1,p} = 0$, $\alpha_{1,p} > 0$, and $k_{\mathrm{rel},p} = \beta_{0,p} > 0$, so that column $p$ is nonzero) with a dual-step promoter $q$ ($\alpha_{1,q}, \beta_{1,q} > 0$, $k_{\mathrm{off}} > 0$) that obeys the non-cancellation conditions $k_{\mathrm{off}} + k_{\mathrm{rel}}(-\alpha_{0,q}/\alpha_{1,q}) \neq 0$ and $k_{\mathrm{off}} + k_{\mathrm{on}}(-\beta_{0,q}/\beta_{1,q}) \neq 0$ (both automatic when $\alpha_{0,q} = \beta_{0,q} = 0$), and let every remaining column of $Y$ respond strictly increasingly in $u_e$ (for instance, further promoters of the same cycle with $\alpha_{1} > 0$ and $k_{\mathrm{rel}} > 0$ on $u_e > 0$). Then for any $E \ge 4$ distinct strengths $0 < u_1 < \dots < u_E$, the matrix satisfies $Y \in \Ttier_{2\mathrm{B}}$ (no rank reversals and matching tie classes), yet $\rank(M_{pq}) = 4$ and $Y \notin \Ttier_2$.
+\end{theorem2}
+
+\begin{proof}
+From the spanning-tree weights $\rho_0 = k_{\mathrm{term}}(k_{\mathrm{off}} + k_{\mathrm{rel}})$, $\rho_1 = k_{\mathrm{on}} k_{\mathrm{term}}$, and $\rho_2 = k_{\mathrm{on}} k_{\mathrm{rel}}$, we get
+\[
+Y_{ep}^{-1} \;=\; k_{\mathrm{term}}^{-1} + k_{\mathrm{rel}}(u_e)^{-1} + k_{\mathrm{on}}(u_e)^{-1}\!\left(1 + \frac{k_{\mathrm{off}}}{k_{\mathrm{rel}}(u_e)}\right).
+\]
+This reciprocal decreases strictly on $u_e > 0$ whenever $\alpha_1 > 0$ and $k_{\mathrm{rel}} > 0$ there, so columns $p$ and $q$ increase strictly in $u_e$; the remaining columns do so by hypothesis, and $Y \in \Ttier_{2\mathrm{B}}$.
+
+By the non-cancellation conditions, $Y_{eq}(u) = P_{\mathrm{num}}(u)/Q_{\mathrm{den}}(u)$ is reduced with $\deg P_{\mathrm{num}} = \deg Q_{\mathrm{den}} = 2$ and $\gcd(P_{\mathrm{num}}, Q_{\mathrm{den}}) = 1$. Writing $x := Y_{ep}$ and substituting the invertible M\"obius map $u = g_p^{-1}(x)$ preserves coprimality and degree, yielding $Y_{eq} = \tilde P(x)/\tilde Q(x)$ with $\gcd(\tilde P, \tilde Q) = 1$ and $\max(\deg \tilde P, \deg \tilde Q) = 2$ (even if the pole $u_p^* < 0$ of $g_p$ cancels a root of $Q_{\mathrm{den}}$, leaving $\deg \tilde Q \le 1$ and $\deg \tilde P = 2$). Any nontrivial bilinear equation $(\gamma x + \delta)Y_{eq} - (\alpha x + \beta) = 0$ becomes $(\gamma x + \delta)\tilde P(x) - (\alpha x + \beta)\tilde Q(x) = 0$. It cannot vanish identically, since coprimality would force $\tilde Q \mid (\gamma x + \delta)$ and $\tilde P \mid (\alpha x + \beta)$ with at least one linear factor nonzero, contradicting $\max(\deg \tilde P, \deg \tilde Q) = 2 > 1$. Being of degree at most $3$, it vanishes at most $3$ times in $x$, so $\rank(M_{pq}) = 4$ for every $E \ge 4$.
+\end{proof}
+
+\section{Quasilinear Radon-Bipartition Bounds and Minimax Inference}\label{sec:radon}
+
+We next lower-bound the cofactor dimension $r^*$ without assuming linearity, continuity, or activation-only promoters. A matrix $Y$ belongs to the \emph{quasilinear $r$-cofactor class} if $Y_{ep} = F_p(\mathbf{u}_e)$ for vectors $\mathbf{u}_e \in \R^r$ and maps $F_p \colon \conv\{\mathbf{u}_e\} \to \R$ whose strict superlevel sets $\{F_p > t\}$ and strict sublevel sets $\{F_p < t\}$ are convex for every $t \in \R$. This class contains both:
+\begin{itemize}
+\item \textbf{Model~A (monotone $r$-cofactor linear-index):} $Y_{ep} = f_p(\mathbf{w}_p^\top \mathbf{u}_e)$ for arbitrary strictly increasing $f_p \colon \R \to \R_{>0}$ (not necessarily continuous) and signed weights $\mathbf{w}_p \in \R^r$;
+\item \textbf{Model~B ($r$-cofactor rational King--Altman):} $Y_{ep} = (a_p + \mathbf{b}_p^\top \mathbf{u}_e)/(1 + \mathbf{c}_p^\top \mathbf{u}_e)$ with $1 + \mathbf{c}_p^\top \mathbf{u}_e > 0$ on $\conv\{\mathbf{u}_e\}$, allowing $\mathbf{c}_p$ and $\mathbf{b}_p$ to point in different directions.
+\end{itemize}
+
+\begin{theorem3A}[Quasilinear Radon-Bipartition cofactor-dimension lower bound]\label{thm:3A}
+Fix an integer $d \ge 2$, and suppose a set $\Eset_0 = \{e_1, \dots, e_{d+1}\} \subseteq \Eset$ of $d+1$ enhancers has the property that for every non-trivial unordered bipartition $\{A, B\}$ of $\Eset_0$ ($A \cup B = \Eset_0$, $A \cap B = \emptyset$, $A, B \neq \emptyset$; $N_{\mathrm{bip}} := 2^d - 1$ cuts in total), some promoter $p = p(A, B) \in \Pset$ strictly separates $A$ from $B$:
+\[
+\min_{a \in A} Y_{ap} > \max_{b \in B} Y_{bp} \qquad \text{or} \qquad \min_{b \in B} Y_{bp} > \max_{a \in A} Y_{ap}.
+\]
+Then no quasilinear $r$-cofactor model (in particular neither Model~A nor Model~B) with $r \le d - 1$ realizes $Y$; hence $r^*(Y) \ge d$ in the quasilinear class.
+\end{theorem3A}
+
+\begin{proof}
+Suppose to the contrary that $Y_{ep} = F_p(\mathbf{u}_e)$ with $\mathbf{u}_1, \dots, \mathbf{u}_{d+1} \in \R^r$ and $r \le d - 1$. By Radon's theorem~\cite{Radon1921}, some non-trivial bipartition $\{A^*, B^*\}$ of $\Eset_0$ admits a point $\mathbf{u}^* \in \conv\{\mathbf{u}_a : a \in A^*\} \cap \conv\{\mathbf{u}_b : b \in B^*\}$. Let $p = p(A^*, B^*)$ and assume without loss of generality that $\min_{a \in A^*} Y_{ap} > t > \max_{b \in B^*} Y_{bp}$. Convexity of $\{F_p > t\}$ forces $F_p(\mathbf{u}^*) > t$, while convexity of $\{F_p < t\}$ forces $F_p(\mathbf{u}^*) < t$, impossible. Under discontinuous Model~A, strict monotonicity of $f_p$ separates the linear forms directly ($\min_{A^*} \mathbf{w}_p^\top \mathbf{u}_a > s > \max_{B^*} \mathbf{w}_p^\top \mathbf{u}_b$), forcing both $\mathbf{w}_p^\top \mathbf{u}^* > s$ and $\mathbf{w}_p^\top \mathbf{u}^* < s$; under Model~B, multiplying by $1 + \mathbf{c}_p^\top \mathbf{u}_e > 0$ gives disjoint half-spaces $\{(\mathbf{b}_p - t\mathbf{c}_p)^\top \mathbf{u} + (a_p - t) \gtrless 0\}$.
+\end{proof}
+
+\begin{remark}[Witness compactness bounds]\label{rem:compactness}
+At most $2^d - 1$ promoters are needed for a Radon witness. Because any strict ordering of $d+1$ enhancers separates at most $2$ bipartitions of size $k \mid (d + 1 - k)$ when $k < (d+1)/2$, and at most $1$ when $2k = d + 1$, the minimum promoter count satisfies
+\[
+P_{\min}(d) \;\ge\; \max\!\left(\left\lceil\frac{2^d - 1}{d}\right\rceil,\; \max_{1 \le k \le \lfloor (d+1)/2 \rfloor} \left\lceil\frac{c_k}{\eta_k}\right\rceil\right),
+\]
+with $c_k = \binom{d+1}{k}$ (halved when $2k = d+1$) and $\eta_k = 2$ for $2k < d+1$, $\eta_k = 1$ otherwise. The minimal witness dimensions are $3 \times 2$ for $r^* \ge 2$ (repression-immune), $4 \times 3$ for $r^* \ge 3$, and $5 \times 5$ for $r^* \ge 4$ (at $d=4$, the $\binom{5}{2} = 10$ cuts of size $2 \mid 3$ need at least $10/2 = 5$ promoters, attained by partitioning $K_5$ into five $2$-edge matchings).
+\end{remark}
+
+\begin{theorem3B}[Global spectral Forster sign-rank lower bound]\label{thm:3B}
+For any promoter threshold vector $\mathbf{t} \in \R^P$ and any $m \times n$ submatrix with $Y_{ep} \neq t_p$, the sign matrix $S_{ep}(\mathbf{t}) := \sgn(Y_{ep} - t_p) \in \{-1, +1\}^{m \times n}$ has $\signrank(S(\mathbf{t})) \le r + 1$ under both Model~A and Model~B. By Forster's theorem~\cite{Forster2002}, $r^*(Y) \ge \lceil \sqrt{mn}/\|S(\mathbf{t})\|_{\mathrm{op}} \rceil - 1$, certifiable statistically via a union bound over all $mn$ entries on held-out split-halves.
+\end{theorem3B}
+
+\begin{theorem4A}[Gaussian symmetric projective profile-likelihood test for $\Ttier_2$]\label{thm:4A}
+Assume independent Gaussian log-activity measurements $\hat L_{ep} = \log Y_{ep} + \varepsilon_{ep}$ with $\varepsilon_{ep} \sim \Ndist(0, \sigma_{ep}^2)$ (or standardized errors $\varepsilon_{ep}/\sigma_{ep} \xrightarrow{d} \Ndist(0, 1)$ independently) and known positive variances $\sigma_{ep}^2 = \tau^2 v_{ep}$ (fixed $v_{ep} > 0$, noise scale $\tau \to 0$). Let $\mathcal{A}_{\mathrm{adm}}$ denote the set of admissible pairs $(g, \mathbf{y})$ with $\mathbf{y} \in \R_{>0}^E$ and $g \in \PGL_2^+(\R)$ pole-free on $[\min_e y_e, \max_e y_e]$ with $g(y_e) > 0$ for every $e \in \Eset$, and write $g_\theta$ for $g$ in a local chart $\theta \in \R^3$ of $\PGL_2^+(\R)$. The set $\mathcal{A}_{\mathrm{adm}}$ is invariant under the joint involution $(g, \mathbf{y}) \mapsto (g^{-1}, g(\mathbf{y}))$ with $g(\mathbf{y}) := (g(y_e))_{e \in \Eset}$, whereas inverting $g$ at a fixed $\mathbf{y}$ need not preserve admissibility. For any promoter pair $(p, q)$ satisfying $Y_{eq} = g_{\theta_0}(Y_{ep})$ with $\mathbf{y}_0 := (Y_{ep})_{e \in \Eset}$ ($E \ge 4$ distinct values, $(g_{\theta_0}, \mathbf{y}_0) \in \mathcal{A}_{\mathrm{adm}}$, full-rank Jacobian of $\theta \mapsto \log g_\theta(\mathbf{y}_0)$ at $\theta_0$), the exact symmetric projective profile-likelihood statistic
+\[
+\QPGL(p, q) \;:=\; \inf_{(g, \mathbf{y}) \in \mathcal{A}_{\mathrm{adm}}} \sum_{e=1}^E \left[\frac{(\hat L_{ep} - \log y_e)^2}{\sigma_{ep}^2} + \frac{(\hat L_{eq} - \log g(y_e))^2}{\sigma_{eq}^2}\right]
+\]
+satisfies $\QPGL(p, q) = \QPGL(q, p)$ and converges in distribution to $\chi^2_{E-3}$ as $\tau \to 0$.
+\end{theorem4A}
+
+\begin{proof}
+Symmetry holds because the involution $(g, \mathbf{y}) \mapsto (g^{-1}, g(\mathbf{y}))$ maps $\mathcal{A}_{\mathrm{adm}}$ onto itself and exchanges the two sums term by term. The infimum cannot be replaced by a minimum: for every $\tau > 0$, already at $E = 4$, there are open sets of observations, hence events of positive probability, on which no admissible pair attains it.
+
+Put $\boldsymbol{\eta} := (\log y_1, \dots, \log y_E, \theta) \in \R^{E+3}$ and define the whitened residual map
+\[
+\mathbf{r}(\boldsymbol{\eta}) \;:=\; \bigl(\sigma_{ep}^{-1}(\log y_e - \hat L_{ep}),\; \sigma_{eq}^{-1}(\log g_\theta(y_e) - \hat L_{eq})\bigr)_{e=1}^E \in \R^{2E}.
+\]
+Evaluating the objective at the true pair $(g_{\theta_0}, \mathbf{y}_0)$ gives $\QPGL(p, q) \le \sum_e (\varepsilon_{ep}^2/\sigma_{ep}^2 + \varepsilon_{eq}^2/\sigma_{eq}^2) = O_p(1)$, so every near-minimizing pair (with objective at most $\QPGL(p, q) + 1$) has each fitted log pair $(\log y_e, \log g(y_e))$ within $O_p(\tau)$ of the true pair $(\log Y_{ep}, \log Y_{eq})$. Since $E \ge 4$ of these true pairs are distinct and three distinct pairs determine a M\"obius map uniquely and smoothly, such fits satisfy $\|\boldsymbol{\eta} - \boldsymbol{\eta}_0\| = O_p(\tau)$ in the regular chart $\theta$; with probability tending to one the infimum is therefore approached only in a shrinking neighborhood of $\boldsymbol{\eta}_0$ in the interior of $\mathcal{A}_{\mathrm{adm}}$. Because $\log g_\theta(e^{\ell})$ is smooth near the true interior parameter $\boldsymbol{\eta}_0$ and its Jacobian $J_0 \in \R^{2E \times (E+3)}$ has full column rank $E+3$, a second-order expansion as $\tau \to 0$ gives $\QPGL(p, q) = \|(I_{2E} - P_{J_0})\mathbf{Z}\|_2^2 + o_p(1)$, where $\mathbf{Z} \sim \Ndist(\mathbf{0}, I_{2E})$ and $P_{J_0}$ is the orthogonal projector onto the $(E+3)$-dimensional column space of $J_0$. Hence $\QPGL(p, q) \xrightarrow{d} \chi^2_{2E - (E+3)} = \chi^2_{E-3}$.
+\end{proof}
+
+Numerically, parameterizing $g_\theta(y) = a + d y / (1 + c y)$ ($d > 0$, $1 + c y > 0$), we fit $\QPGL(p, q)$ by scanning a $33$-point signed-$c$ grid, updating $\log y_e$ with vectorized Gauss--Newton steps, and polishing $(a, \log d, c)$ via Nelder--Mead; write $\hat Q_{\mathrm{PGL}_2}(p \to q)$ for this directional fit. Taking the smaller of the two directions avoids pole-boundary local optima and restores symmetry in $(p, q)$:
+\begin{equation}\label{eq:tpgl2}
+\TPGL(p, q) \;:=\; \min\bigl(\hat Q_{\mathrm{PGL}_2}(p \to q),\; \hat Q_{\mathrm{PGL}_2}(q \to p)\bigr), \qquad
+\ZPGL(p, q) \;:=\; \frac{\TPGL(p, q) - (E - 3)}{\sqrt{2(E - 3)}}.
+\end{equation}
+The minimum of two local fits can still miss the global optimum at finite noise, so Appendix~\ref{app:controls} checks the empirical null behavior of $\TPGL$ across five matched-noise synthetic controls. Even under a $20\times$ saturation spread, $\TPGL$ triggers $0/120$ rejections in the primary run and $0/150$ in independent replication at $Z > 5$.
+
+\begin{theorem4B}[Matching minimax detection rates for swap and Radon $r^* \ge d$ certification]\label{thm:4B}
+Suppose log-activity measurements have independent Gaussian noise $\Ndist(0, \sigma^2/B)$ across $B$ independent plasmid barcodes per $(e, p)$ pair:
+\begin{enumerate}
+\item On a fixed quadruple $(e_1, e_2, p, q)$ with log-margin $\delta$, testing an activating-1D swap at error $\alpha$ has minimax threshold $\Theta(\sigma\sqrt{\log(1/\alpha)/B})$ (with an additive $\sqrt{\log(EP)}$ factor for full-matrix search).
+\item Fix a candidate $(d+1) \times N_{\mathrm{bip}}$ submatrix ($N_{\mathrm{bip}} := 2^d - 1$, $d \ge 2$) whose promoter assignments and orientations for the $N_{\mathrm{bip}}$ bipartitions $\{A_k, B_k\}$ of $\Eset_0 = \{1, \dots, d+1\}$ are pre-selected (for instance, on an independent training split). Testing $\Hnull(\text{Model~A}, r \le d - 1)$ against $\Halt(r^* \ge d,\; \text{worst-case bipartition margin} \ge \delta_d)$ at error $\alpha \in (0, 1/4)$ has matching minimax rate
+\[
+\delta_d^* \;=\; \Theta\!\left(\sigma\sqrt{\frac{d + \log(1/\alpha)}{B}}\right).
+\]
+\end{enumerate}
+\end{theorem4B}
+
+\begin{proof}
+Part~(1) is standard two-point Gaussian separation. For the upper bound in~(2), Radon's theorem implies that every null in $\Hnull$ fails to separate some cut $k^*$, leaving a pair $(a^*, b^*) \in A_{k^*} \times B_{k^*}$ with true gap $L_{a^*, p_{k^*}} - L_{b^*, p_{k^*}} \le 0$ and noise difference $\varepsilon_{a^*, p_{k^*}} - \varepsilon_{b^*, p_{k^*}} \sim \Ndist(0, 2\sigma^2/B)$. Rejecting when $\min_k(\min_{a \in A_k} \hat L_{a, p_k} - \max_{b \in B_k} \hat L_{b, p_k}) > \tau$ bounds Type-I error by $\alpha$ at $\tau = \sqrt{2}\,\sigma\,\Phi^{-1}(1-\alpha)/\sqrt{B}$ (conservatively $2\sigma\sqrt{\log(1/\alpha)/B}$), without any union bound over cuts. Under $\Halt$, a union bound over at most $N_{\mathrm{bip}}(d+1)^2/4$ pairs gives power at least $1 - \alpha$ once $\delta_d \ge C\sigma\sqrt{(d + \log(1/\alpha))/B}$.
+
+For the matching lower bound, use Gale duality and an Ingster--Suslina $\chi^2$ bound. Define $P_0 \in \Halt$ by setting $L^{(0)}_{a, p_k} = +\delta_d/2$ for $a \in A_k$ and $-\delta_d/2$ for $b \in B_k$. For each $k \in \{1, \dots, N_{\mathrm{bip}}\}$, pick a nonzero vector $\mathbf{v}^{(k)} \in \R^{d+1}$ with $\sum_i v_i^{(k)} = 0$, $v_a^{(k)} > 0$ on $A_k$, and $v_b^{(k)} < 0$ on $B_k$, and let $U^{(k)} \in \R^{(d+1)\times(d-1)}$ have columns forming a basis of $\operatorname{span}(\mathbf{1}, \mathbf{v}^{(k)})^\perp \subset \R^{d+1}$. The rows $\mathbf{u}_1^{(k)}, \dots, \mathbf{u}_{d+1}^{(k)} \in \R^{d-1}$ sit in general position with $\{A_k, B_k\}$ as their sole Radon partition. Every other cut $j \neq k$ is strictly linearly separable in $\R^{d-1}$, so a steep sigmoid $f_j^{(M_0)}(z) = \frac{\delta_d}{2}\tanh(M_0(z - s_j))$ approximates column $p_j$ of $P_0$ arbitrarily closely as $M_0 \to \infty$.
+
+In column $p_k$, because $d + 1 \ge 3$, one side of $\{A_k, B_k\}$ has at least two points; assume $|A_k| \ge 2$ and pick $a^* \in A_k$, whose Radon weight obeys $0 < \lambda_{a^*} < 1$. The remaining $d$ points $\{\mathbf{u}_e^{(k)} : e \neq a^*\}$ are affinely independent in $\R^{d-1}$, so an affine map $\ell(\mathbf{u}) = \mathbf{w}_k^\top \mathbf{u} + c_k$ equals $+\delta_d/2$ on $A_k \setminus \{a^*\}$ and $-\delta_d/2$ on $B_k$. Plugging this into the Radon identity $\sum_{A_k} \lambda_a \ell(\mathbf{u}_a^{(k)}) = \sum_{B_k} \mu_b \ell(\mathbf{u}_b^{(k)}) = -\delta_d/2$ yields
+\[
+\ell\bigl(\mathbf{u}_{a^*}^{(k)}\bigr) \;=\; -\frac{2 - \lambda_{a^*}}{2\lambda_{a^*}}\,\delta_d \;<\; -\frac{\delta_d}{2},
+\]
+strictly since $\lambda_{a^*} < 1$. Applying $f_k^{(M_0)}(z) = \frac{\delta_d}{2}\tanh(M_0 z)$ gives nulls $Q_k^{(M_0)} \in \Hnull(r \le d - 1)$ whose TV limit $Q_k$ as $M_0 \to \infty$ differs from $P_0$ only at entry $(a^*, p_k)$, by $\delta_d$. Because the $Q_k$ modify disjoint columns, their mixture $\bar Q = N_{\mathrm{bip}}^{-1}\sum_{k=1}^{N_{\mathrm{bip}}} Q_k$ obeys
+\[
+\chi^2(\bar Q \,\|\, P_0) \;=\; \frac{1}{N_{\mathrm{bip}}^2}\sum_{k=1}^{N_{\mathrm{bip}}} \chi^2(Q_k \,\|\, P_0) \;=\; \frac{\exp(B\delta_d^2/\sigma^2) - 1}{2^d - 1} \;\le\; 1
+\]
+whenever $\delta_d \le \sigma\sqrt{(d \log 2)/B}$. Sending $M_0 \to \infty$ in Le~Cam's inequality and combining with the single-column bound $\Omega(\sigma\sqrt{\log(1/\alpha)/B})$ completes the proof.
+\end{proof}
+
+\section{Mammalian Experimental Atlas and Barcode Pseudo-Replication Audit}\label{sec:atlas}
+
+\subsection{Technical-replicate versus disjoint plasmid-barcode variance (\texorpdfstring{\texttt{GSE184426}}{GSE184426})}\label{subsec:barcode}
+
+Following barcode-level MPRA practice~\cite{Myint2019}, we take plasmid barcodes rather than technical RNA replicates as the sampling unit in human K562 ExP STARR-seq (\texttt{GSE184426}~\cite{Bergman2022}). Estimator details (disjoint $50/50$ hash-split sandwich SEs, Empirical Bayes moderation, and leak-free mouse replicate SEs) appear in Appendix~\ref{app:methods}. Splitting shared-barcode technical RNA replicates instead of disjoint $50/50$ plasmid barcodes (calibration $\MAD(z_{\mathrm{cal}}) = 1.054$--$1.113$, Figure~\ref{fig:barcode_radon}(a)) severely understates noise:
+\begin{itemize}
+\item In \texttt{GSE184426\_100x100} ($524{,}568$ non-scramble barcodes, median $21$--$23$ per half), technical RNA-replicate half-split SD is $0.057$ and disjoint-\texttt{eDNA} SD is $0.071$. Disjoint-barcode half-split SD is $0.203$: $3.6\times$ larger ($2.5\times$ full-pool SE understatement after dividing by $\sqrt{2}$ to scale from half-pool to full pool; independent replication gives $0.174$, $3.1\times$ half-split / $2.2\times$ full-pool).
+\item In \texttt{GSE184426\_1Kx1K} ($5.03$ million non-scramble barcodes, $388{,}307$ pairs with $\mathrm{DNA} \ge 80$ and $n_{\mathrm{bc}} \ge 4$; dense $131 \times 132$ native core, median $14$ per half), technical RNA-replicate SD is $0.041$, while disjoint-barcode half-split SD is $0.397$: $9.7\times$ larger ($6.9\times$ full-pool SE understatement after $\sqrt{2}$ scaling; independent replication gives $0.351$, $8.6\times$ / $6.1\times$).
+\end{itemize}
+
+Disjoint plasmid-barcode halves remove shared barcode-sequence artifacts, though not library-level or cell-line episomal assay effects. For equal-variance independent noisy halves $L_A = \mu + \varepsilon_A$ and $L_B = \mu + \varepsilon_B$, the denoised oracle $R^2$ ceiling against noisy $L_B$ equals $\corr(L_A, L_B) = \Var(\mu)/(\Var(\mu) + \Var(\varepsilon))$; for unequal-variance splits such as mouse $\texttt{br1+br2} \to \texttt{br3}$ (where $\Var(\varepsilon_A) \approx \frac{1}{2}\Var(\varepsilon_B)$), $\corr(L_A, L_B)$ is a slightly generous upper bound on $\Var(\mu)/(\Var(\mu) + \Var(\varepsilon_B))$.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figs/fig2_barcode_and_radon.pdf}
+\caption{Barcode variance inflation and native mammalian $r^* \ge 3$ certification. \textbf{(a)}~Shared-barcode technical RNA splits understate disjoint plasmid-barcode half-split SD by $3.1\times$--$9.7\times$ ($2.2\times$--$6.9\times$ full-pool SE) in human K562 \texttt{GSE184426}; open diamonds mark independent replications. \textbf{(b)}~Held-out biological replicate \texttt{br3} log-activities ($\pm$ leak-free Empirical-Bayes SE) for the native $4 \times 6$ mouse ESC \emph{Tfcp2l1} witness (\texttt{GSE186265}). \textbf{(c)}~All $7/7$ bipartitions separate on held-out \texttt{br3} ($4.05\times$--$63.45\times$, $\min Z = 4.77$), with all $21/21$ individual-replicate cuts positive, excluding every $r \le 2$ quasilinear model.}
+\label{fig:barcode_radon}
+\end{figure}
+
+\subsection{Four-tier variance decomposition and human \texorpdfstring{\texttt{100x100} / \texttt{1Kx1K}}{100x100 / 1Kx1K} audit}\label{subsec:human}
+
+Table~\ref{tab:atlas} gives the held-out variance decompositions across all four kinetic tiers along with bidirectional $\TPGL$ and activating-1D swap counts. On native human \texttt{1Kx1K} with disjoint plasmid barcodes, one-dimensional models account for about one-fifth of the $0.0245$ reproducible non-multiplicative gap (Tier~2 $+19.6\%$, Tier~2B $+21.2\%$), while bilinear Rank-2 ($+40.1\%$, $1.9\times$ Tier~2B) and Rank-3 ($+60.0\%$, $2.8\times$ Tier~2B) capture most of the remainder. At $B \approx 14$ barcodes per half, single-pair noise ($\mathrm{SD} = 0.397$) lies near the Theorem~4B(2) minimax floor for individual $4 \times 6$ human submatrices. On \texttt{100x100} (which includes Bergman et al.'s synthetic motif-multimer enhancers \texttt{fosjunx4}, \texttt{gabpax6} and \texttt{+GABPA} promoters), Theorem~3A certifies $r^* \ge 2$ in the signed quasilinear class on disjoint plasmid barcodes via the $3 \times 3$ submatrix in Table~\ref{tab:human_radon} ($\min Z_{\mathrm{test}} = 7.60$). Across $10/10$ random $50/50$ reshuffles of the barcode pool, all $10$ splits cleared $Z > 3$ ($\min Z_{\mathrm{test}} \in [4.65, 5.66]$, median $5.01$, fold-gap at least $3.14\times$).
+
+\begin{table}[!tbp]
+\centering
+\caption{Held-out four-tier variance decomposition and hypothesis tests across human K562 (\texttt{GSE184426}) and mouse ESC SuRE (\texttt{GSE186265}) screens.}
+\label{tab:atlas}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+{\scriptsize
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\textbf{Matrix (Split)} & $E \times P$ & \textbf{Ceil.} & \textbf{T1} & \textbf{T2} & \textbf{T2B} & \textbf{R2} & \textbf{R3} & $\TPGL$ ($Z>5$) & \textbf{Swaps} ($Z>3/5$) \\
+\midrule
+Human \texttt{100x100} Nat.\ (\texttt{eDNA}) & $36 \times 33$ & $0.9942$ & $0.9628$ & $0.9750$ & $0.9823$ & $0.9774$ & $0.9839$ & $120/120$ ($100\%$) & $325 / 273$ of $528$ \\
+Human \texttt{100x100} Nat.\ (BC) & $29 \times 22$ & $0.9873$ & $0.9718$ & $0.9752$ & $0.9782$ & $0.9794$ & $0.9794$ & $46/120$ ($38.3\%$) & $0 / 0$ of $231$ \\
+Human \texttt{100x100} Full (BC) & $76 \times 77$ & $0.9863$ & $0.9631$ & $0.9659$ & $0.9710$ & $0.9757$ & $0.9781$ & $107/120$ ($89.2\%$) & $320 / 163$ of $2{,}926$ \\
+Human \texttt{1Kx1K} Nat.\ (BC) & $131 \times 132$ & $0.9549^*$ & $0.9305$ & $0.9353$ & $0.9357$ & $0.9403$ & $\mathbf{0.9451}$ & $40/150$ ($26.7\%$) & $3 / 0$ of $4{,}005^\dagger$ \\
+Mouse \emph{Tfcp2l1} ($\texttt{br1+2}\!\to\!\texttt{3}$) & $84 \times 14$ & $0.9786$ & $0.7916$ & $0.8253$ & $0.8589$ & $0.8459$ & $0.8681^\ddagger$ & $89/91$ ($97.8\%$) & $69 / 47$ of $91$ \\
+Mouse \emph{Klf2} ($\texttt{br1+2}\!\to\!\texttt{3}$) & $117 \times 10$ & $0.9852$ & $0.9324$ & $0.9355$ & $0.9460$ & $0.9426$ & $0.9494^\ddagger$ & $21/45$ ($46.7\%$) & $8 / 0$ of $45$ \\
+\bottomrule
+\end{tabular}
+}
+\vspace{3pt}
+
+\raggedright\scriptsize
+$^*$Independent replication confirmed the \texttt{1Kx1K} disjoint-barcode ceiling to four decimals ($0.9551$ vs.\ $0.9549$); independent $\TPGL$ gave $41/60$. $^\dagger$Top $90$ promoters by training-half variance ($\binom{90}{2} = 4{,}005$ pairs). $^\ddagger$Rank-4 reaches $0.8880$ on \emph{Tfcp2l1} and $0.9555$ on \emph{Downstream-Klf2}.
+\end{table}
+
+\begin{table}[!tbp]
+\centering
+\caption{Certified $3 \times 3$ human K562 disjoint-barcode Radon witness proving $r^* \ge 2$ (\texttt{GSE184426\_100x100}, including synthetic motif-multimer enhancers \texttt{fosjunx4}/\texttt{gabpax6} and \texttt{+GABPA} promoter; held-out Barcode Half~B, $\log(\text{activity}) \pm \text{SE}$).}
+\label{tab:human_radon}
+\renewcommand{\arraystretch}{1.15}
+{\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Enhancer} & \texttt{P0} (\texttt{chr19:47688884}) & \texttt{P1} (\texttt{chr1:3713027}) & \texttt{P2} (\texttt{chr11:61584278+GABPA}) \\
+\midrule
+\texttt{E0} (\texttt{chr20:31660450\_fosjunx4}) & $-3.133 \pm 0.147$ & $+0.557 \pm 0.118$ & $-0.645 \pm 0.143$ \\
+\texttt{E1} (\texttt{chr20:31660450\_gabpax6})  & $-5.520 \pm 0.158$ & $-1.486 \pm 0.135$ & $-1.363 \pm 0.122$ \\
+\texttt{E2} (\texttt{chr19:12912588-prom})      & $-4.508 \pm 0.103$ & $+1.418 \pm 0.113$ & $+0.721 \pm 0.110$ \\
+\bottomrule
+\end{tabular}
+}
+\vspace{3pt}
+
+\raggedright\scriptsize
+All $3/3$ unordered bipartitions certified on Half~B (discovered on Half~A; oriented high $\mid$ low; fold-gaps use min--max log separation, $Z$-scores use unrounded SEs): $\{\texttt{E0},\texttt{E2}\} \mid \{\texttt{E1}\}$ on \texttt{P1} ($7.71\times$, $Z_{\mathrm{test}} = 11.43$, or $11.39$ from $3$-decimal rounded entries); $\{\texttt{E2}\} \mid \{\texttt{E0},\texttt{E1}\}$ on \texttt{P2} ($3.92\times$, $Z_{\mathrm{test}} = 7.60$); $\{\texttt{E0}\} \mid \{\texttt{E1},\texttt{E2}\}$ on \texttt{P0} ($3.95\times$, $Z_{\mathrm{test}} = 7.66$).
+\end{table}
+
+\subsection{Mouse ESC episomal SuRE audit and certified native \texorpdfstring{$r^* \ge 3$}{r* >= 3} witness (\texorpdfstring{\texttt{GSE186265}}{GSE186265})}\label{subsec:mouse}
+
+In the mouse ESC SuRE episomal screen (\texttt{GSE186265}~\cite{MartinezAra2022}, biological replicates \texttt{br1}, \texttt{br2}, \texttt{br3}), \emph{Upstream-Tfcp2l1} ($84 \times 14$) yields $89/91$ ($97.8\%$) $\TPGL$ rejections and $47/91$ ($51.6\%$) held-out activating-1D swaps ($Z > 5$). On native mouse sequences at \emph{Tfcp2l1}, Theorem~3A certifies $r^* \ge 3$ in the quasilinear class via the $4 \times 6$ submatrix in Table~\ref{tab:mouse_radon} and Figure~\ref{fig:barcode_radon}(b)--(c). Found on training replicates \texttt{br1+br2} ($\min Z_{\mathrm{train}} = 8.46$) and evaluated on held-out \texttt{br3}, all $7/7$ unordered bipartitions separate by $4.05\times$--$63.45\times$ ($\min Z_{\mathrm{test}} = 4.77$, median $Z_{\mathrm{test}} = 6.01$). Re-checking the raw files verified positive separation on all $21/21$ single-replicate cuts (\texttt{br1}: $6.15\times$--$121.5\times$; \texttt{br2}: $4.95\times$--$98.5\times$; held-out \texttt{br3}: $4.05\times$--$63.45\times$). Thus this native $4 \times 6$ matrix excludes every $r \le 2$ model in Models~A and~B.
+
+\begin{table}[!tbp]
+\centering
+\caption{Certified native-sequence $4 \times 6$ mouse ESC \emph{Tfcp2l1} episomal reporter Radon witness proving $r^* \ge 3$ (\texttt{GSE186265} SuRE, held-out biological replicate \texttt{br3}, $\log(\text{activity}) \pm \text{SE}$).}
+\label{tab:mouse_radon}
+\renewcommand{\arraystretch}{1.15}
+{\scriptsize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Enh.} & \texttt{P007} & \texttt{P012} & \texttt{P013} & \texttt{P014} & \texttt{P025} & \texttt{P033} \\
+\midrule
+\texttt{E017} & $+0.396 \pm 0.203$ & $+2.868 \pm 0.204$ & $+2.161 \pm 0.202$ & $+1.570 \pm 0.209$ & $+2.000 \pm 0.203$ & $-0.071 \pm 0.202$ \\
+\texttt{E086} & $-1.498 \pm 0.211$ & $-2.945 \pm 0.224$ & $-2.847 \pm 0.265$ & $-3.543 \pm 0.249$ & $+0.396 \pm 0.202$ & $+0.327 \pm 0.206$ \\
+\texttt{E170} & $+1.991 \pm 0.202$ & $-0.087 \pm 0.203$ & $-1.989 \pm 0.202$ & $-2.661 \pm 0.422$ & $+0.457 \pm 0.207$ & $-3.470 \pm 0.219$ \\
+\texttt{E263} & $+0.370 \pm 0.202$ & $-3.289 \pm 0.493$ & $-2.178 \pm 0.304$ & $-0.348 \pm 0.238$ & $-1.004 \pm 0.209$ & $-2.423 \pm 0.237$ \\
+\bottomrule
+\end{tabular}
+}
+\vspace{3pt}
+
+\raggedright\scriptsize
+Held-out \texttt{br3} separates all $7/7$ bipartitions under the conservative minimum pairwise score $Z_{\min}(A, B) = \min_{(a,b)\in A \times B}(L_{ap} - L_{bp})/\sqrt{\mathrm{SE}_{ap}^2 + \mathrm{SE}_{bp}^2}$ (oriented high $\mid$ low). The seven certified cuts are: (1)~$\{\texttt{E017},\texttt{E170},\texttt{E263}\} \mid \{\texttt{E086}\}$ on \texttt{P007} ($6.48\times, Z = 6.39$), (2)~$\{\texttt{E170}\} \mid \{\texttt{E017},\texttt{E086},\texttt{E263}\}$ on \texttt{P007} ($4.92\times, Z = 5.57$), (3)~$\{\texttt{E017},\texttt{E263}\} \mid \{\texttt{E086},\texttt{E170}\}$ on \texttt{P014} ($10.11\times, Z = 4.77$), (4)~$\{\texttt{E017},\texttt{E086},\texttt{E170}\} \mid \{\texttt{E263}\}$ on \texttt{P025} ($4.05\times, Z = 4.81$), (5)~$\{\texttt{E017},\texttt{E170}\} \mid \{\texttt{E086},\texttt{E263}\}$ on \texttt{P012} ($17.43\times, Z = 6.01$), (6)~$\{\texttt{E017},\texttt{E086}\} \mid \{\texttt{E170},\texttt{E263}\}$ on \texttt{P033} ($10.51\times, Z = 7.56$), and (7)~$\{\texttt{E017}\} \mid \{\texttt{E086},\texttt{E170},\texttt{E263}\}$ on \texttt{P013} ($63.45\times, Z = 11.90$). Under the conservative Empirical-Bayes moderated $t_{11}$ reference ($d_0 = 10$ prior df plus $1$ replicate df; Welch--Satterthwaite effective $\mathrm{df} \in [11, 22]$ for two-entry contrasts), $\min Z_{\mathrm{test}} = 4.77$ gives one-sided $p < 3 \times 10^{-4}$ (two-sided $p < 6 \times 10^{-4}$), and Theorem~4B(2) needs no union bound across bipartitions.
+\end{table}
+
+\subsection{Orthogonal core-promoter motif axes and disjoint-barcode \texorpdfstring{\texttt{+GABPA}}{+GABPA} audit}\label{subsec:gabpa}
+
+The full-pool dense core of human \texttt{1Kx1K} (\texttt{hg19}, $264$~bp) contains $152$ native promoters ($132$ of which pass $50/50$ barcode splitting in Table~\ref{tab:atlas}). Principal components of their non-multiplicative residuals correlate with two orthogonal sequence features: PC1 contrasts \emph{GABPA} ($\rho = -0.371$, $p = 2.50 \times 10^{-6}$) against \emph{Sp1} ($\rho = +0.344$, $p = 1.45 \times 10^{-5}$) and GC content ($\rho = +0.296$, $p = 2.12 \times 10^{-4}$), while PC2 contrasts \emph{YY1} ($\rho = +0.295$, $p = 2.25 \times 10^{-4}$) against CpG O/E ($\rho = -0.200$, $p = 1.33 \times 10^{-2}$). Independently, TATA correlates with enhancer responsiveness ($\rho = +0.211$, $p = 9.12 \times 10^{-3}$) and CpG O/E correlates with basal expression ($\rho = +0.296$, $p = 2.13 \times 10^{-4}$).
+
+Next, we paired each $8$-bp \texttt{+GABPA} promoter edit with its wild-type parent using disjoint $50/50$ plasmid barcodes ($n = 12$ pairs having $\ge 20$ native enhancers, $K \ge 4$ barcodes, and $D \ge 40$ DNA reads per half; Figure~\ref{fig:borzoi}(b)). Enhancer responsiveness decreases in $11/12$ pairs (median $0.885\times$). At $\TPGL$ ($Z > 5$), $4/12$ pairs ($33.3\%$, median $Z = +3.04$) reject Tier~2 on Half~B and $6/12$ ($50.0\%$, median $Z = +4.51$) on Half~A ($6/12$ pass $Z > 3$ on Half~B). Two edited promoters exceed $8\sigma$ on both halves independently: \texttt{chr19:49468321+GABPA} ($+8.39$, $+11.70$) and \texttt{chrX:48776281+GABPA} ($+8.46$, $+9.95$).
+
+Across all $14$ WT-versus-\texttt{+GABPA} pairs on all non-scramble enhancers, $3/14$ show activating-1D swaps at $Z_{\mathrm{test}} > 3$ and $1/14$ at $Z_{\mathrm{test}} > 5$ (\texttt{chr19:49468321+GABPA(-10/-31)}, $Z_{\mathrm{train}} = 6.10 \to Z_{\mathrm{test}} = 5.04$; on strictly native enhancers, $0/12$ exceed $Z > 3$). Under technical disjoint-\texttt{eDNA} splits, $14/14$ reject $\TPGL$ and $7/14$ give swaps at $Z > 5$, showing how shared-barcode noise inflates perturbation calls.
+
+\section{Dual Chimeric and Endogenous Audit of Calico's Borzoi}\label{sec:borzoi}
+
+\begin{theorem5}[Calibration-link invariance and covariance]\label{thm:5}
+Write $\widehat{Y}^{\mathrm{model}}_{ep} := \Fmodel(\mathrm{seq}(e) \oplus_\Delta \mathrm{seq}(p))$ for a sequence-to-expression model's prediction on a chimeric pair $(e, p)$ separated by spacing $\Delta$, and suppose assay readouts relate to model outputs through promoter-specific strictly increasing maps $h_p \colon \R_{>0} \to \R_{>0}$ (covering Poisson or multinomial head scaling, basal offsets, or detector saturation). Then:
+\begin{enumerate}
+\item Every strict $2 \times 2$ rank reversal and every Quasilinear Radon-Bipartition witness (Theorem~3A) is unchanged under arbitrary strictly increasing $h_p$.
+\item When every $h_p \in \PGL_2^+(\R)$ is pole-free on its column range, Tier-2 $\PGL_2^+$ membership, Hadamard rank-$3$ ($\rank(M_{pq}) = 3$), and all four-enhancer cross-ratios (Theorem~1B) are invariant. If $\rank(M_{pq}) = 3$, the bilinear relation spanning the null line $\ker(M_{pq})$ transforms covariantly under the change of coordinates $(Y_{ep}, Y_{eq}) \mapsto (h_p(Y_{ep}), h_q(Y_{eq}))$. If, in addition, its null generator is nonsingular as in Theorem~1B(3), so that it defines $g_{pq} \in \PGL_2^+(\R)$, then $g_{pq} \mapsto h_q \circ g_{pq} \circ h_p^{-1}$.
+\end{enumerate}
+\end{theorem5}
+
+\begin{proof}
+A strictly increasing map $h_p$ keeps every inequality $Y_{e_1 p} > Y_{e_2 p}$ in column $p$ unchanged, preserving all $2 \times 2$ swaps and Radon gaps $\min_A Y_{ap} > \max_B Y_{bp}$. In part~(2), closure of $\PGL_2^+(\R)$ under composition, together with pole-freeness on the column ranges, preserves Tier-2 membership and all four-enhancer cross-ratios. For the Hadamard matrices, write $h_p^{-1}(x') = (A_p x' + B_p)/(C_p x' + D_p)$ with $A_p D_p - B_p C_p > 0$. Multiplying the row $(1, x, y, xy)$ of $M_{pq}$ at $x = h_p^{-1}(x')$, $y = h_q^{-1}(y')$ by the nonzero factor $(C_p x' + D_p)(C_q y' + D_q)$ gives the row $(1, x', y', x'y')$ of the transformed matrix $M'_{pq}$ times a fixed invertible $4 \times 4$ matrix $K$ (a permuted Kronecker product of the two invertible $2 \times 2$ coefficient matrices). Hence $M_{pq} = \Lambda M'_{pq} K$ with $\Lambda$ diagonal and invertible, so $\rank(M'_{pq}) = \rank(M_{pq})$ and $\ker(M'_{pq}) = K \ker(M_{pq})$, which is the stated covariance. If the null generator is nonsingular, its relation reads $y = g_{pq}(x)$; the transformed relation then reads $y' = h_q(g_{pq}(h_p^{-1}(x')))$, so the transformed generator defines $h_q \circ g_{pq} \circ h_p^{-1} \in \PGL_2^+(\R)$. Rank~$3$ alone does not give this formula: on the seven pairs $(1,1)$, $(1,2)$, $(1,3)$, $(1,4)$, $(2,1)$, $(3,1)$, $(4,1)$ the lifted matrix has rank~$3$, and its null line is spanned by the singular relation $(x - 1)(y - 1) = 0$, which defines no projective map.
+\end{proof}
+
+Theorem~5 establishes calibration-link invariance for our ordinal and projective tests. By contrast, held-out $R^2$ decompositions comparing bilinear Rank-$k$ SVD against 1D Tier-2 and Tier-2B fits in Table~\ref{tab:borzoi} are computed on the natural log-activity scale and are not invariant under general non-M\"obius monotone links.
+
+\subsection{Zero-shot chimeric Borzoi matrix versus experimental K562 cells (\texorpdfstring{$24 \times 24$}{24x24})}\label{subsec:borzoi_chimeric}
+
+Using \texttt{GSE184426} (\texttt{hg19}, $264$-bp elements), we constructed a $24 \times 24$ ($576$-pair) native human K562 chimeric matrix combining $24$ native enhancers ($12$ low-PC1 Pole-A and $12$ high-PC1 Pole-B enhancers from unsupervised residual PC1) with $12$ low-\emph{GABPA} Pole-A and $12$ high-\emph{GABPA} Pole-B promoters ($16.6\times$ \emph{GABPA} enrichment from unsupervised residual PC1 alone), together with a $12 \times 12$ subpanel of $6$ additional wild-type native parent promoters and their $6$ synthetic $8$-bp \texttt{+GABPA} edits. All $54/54$ native \texttt{hg19} loci ($24$ enhancers $+$ $24$ promoters $+$ $6$ WT parent promoters) lifted over base-for-base to \texttt{hg38} with zero mismatches.
+
+Zero-shot Calico \Borzoi{} (replicate~0, $524{,}288$-bp input window) was run on $1{,}440$ chimeric forward passes ($576 \times 2$ native and $144 \times 2$ \texttt{+GABPA} pairs) plus $48$ promoter-only baselines ($24$ native promoters in $2$ backgrounds), for $1{,}488$ passes total. Both neutral backgrounds (\texttt{bg\_0}, \texttt{bg\_1}) were i.i.d.\ random $524{,}288$-bp sequences with $\mathrm{GC} = 0.41$ and separate RNG seeds. Each $264$-bp promoter sat at the window center ($262{,}144$--$262{,}408$~bp, bin $3{,}072$ of $6{,}144$), and each $264$-bp enhancer sat $2{,}000$~bp upstream edge-to-edge ($259{,}880$--$260{,}144$~bp, $2{,}264$-bp center-to-center). Predictions pooled all $4$ K562 CAGE tracks, $94$ K562 RNA-seq tracks, and $7$ K562 DNase/ATAC tracks.
+
+Table~\ref{tab:borzoi} reports raw cross-background correlation $r_{\mathrm{raw}}$ and within-promoter-aligned correlation $r_{\mathrm{aligned}}$; because alignment shares estimated promoter means, $r_{\mathrm{aligned}}$ is descriptive rather than an independent-error ceiling. For $\TPGL$ and swap $Z$-scores in Table~\ref{tab:borzoi}, \Borzoi{} and K562 use the same pooled within-promoter half-SD from cross-half differences ($\mathrm{SD}_{\mathrm{pool}} = 0.0746$ CAGE, $0.1411$ RNA-seq, $0.0564$ DNase/ATAC, and $0.3987$ experimental K562).
+
+\begin{table}[!tbp]
+\centering
+\caption{Zero-shot Calico \Borzoi{} versus experimental human K562~\cite{Bergman2022} on the identical $24 \times 24$ ($576$-pair) native \texttt{hg19} DNA sequences.}
+\label{tab:borzoi}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+{\scriptsize
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+\textbf{Matrix ($24 \times 24$)} & $r_{\mathrm{raw}}$ & $r_{\mathrm{aln}}$ & $r_{\mathrm{res}}$ & \textbf{T2} & \textbf{T2B} & \textbf{R2} & \textbf{R3} & $\TPGL$ ($Z>5$) & $\tau$ & $r_{\mathrm{corr}}$ \\
+\midrule
+\textbf{Exp.\ K562 (BC)} & $0.8821$ & $0.8865$ & $0.6068$ & $+19.7\%$ & $+47.0\%$ & $\mathbf{+88.4\%}$ & $+78.5\%$ & $\mathbf{23/60}$ ($38.3\%$) & $+0.525$ & (ref.) \\
+\Borzoi{} CAGE ($4$) & $0.7801$ & $0.9843$ & $0.7713$ & $\mathbf{+60.1\%}$ & $\mathbf{+73.8\%}$ & $+51.4\%$ & $+73.4\%$ & $\mathbf{0/60}$ ($0.0\%$) & $+0.775$ & $+0.012$ \\
+\Borzoi{} RNA ($94$) & $0.8236$ & $0.9484$ & $0.6432$ & $\mathbf{+45.4\%}$ & $\mathbf{+61.3\%}$ & $+18.8\%$ & $+48.6\%$ & $\mathbf{0/60}$ ($0.0\%$) & $+0.862$ & $-0.068$ \\
+\Borzoi{} DNase ($7$) & $0.9629$ & $0.9911$ & $0.8090$ & $\mathbf{+61.4\%}$ & $\mathbf{+76.2\%}$ & $+50.6\%$ & $+74.2\%$ & $\mathbf{0/60}$ ($0.0\%$) & $+0.757$ & $+0.077$ \\
+\bottomrule
+\end{tabular}
+}
+\vspace{3pt}
+
+\raggedright\scriptsize
+Columns T2, T2B, Rank-2, and Rank-3 report $100 \times R^2_{\mathrm{res}}/r_{\mathrm{res}}$, where $R^2_{\mathrm{res}} = 1 - \sum(R^{\mathrm{te}}_{ep} - \hat R^{\mathrm{mod}}_{ep})^2/\sum(R^{\mathrm{te}}_{ep})^2$ is held-out non-multiplicative variance explained and $r_{\mathrm{res}}$ is the split-half residual correlation ceiling. Swaps at $Z>3 / Z>5$ across all $276$ promoter pairs: $2/276$ and $0/276$ (Exp.\ K562) vs.\ $0/276$ and $0/276$ in all three \Borzoi{} modalities; descriptive raw same-sign reversals across $76{,}176$ quadruples: $9{,}361$ (Exp.\ K562) vs.\ $3{,}083$ (CAGE), $1{,}269$ (RNA), and $3{,}315$ (DNase); descriptive swap margins (median / max): $+0.156/+1.924$ (Exp.\ K562) vs.\ $-0.022/+0.132$ (CAGE), $-0.061/+0.135$ (RNA), and $-0.006/+0.128$ (DNase). Cross-matrix residual correlations $r_{\mathrm{corr}}$ are descriptive over the $(24-1)^2 = 529$-dimensional doubly centered subspace.
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.88\textwidth]{figs/fig3_borzoi_divergence.pdf}
+\caption{Divergence between experimental multi-cofactor compatibility and zero-shot Calico \Borzoi{}. \textbf{(a)}~On the identical $24 \times 24$ native human K562 sequences, experimental Rank-2 captures $+88.4\%$ of $r_{\mathrm{res}}$ ($4.5\times$ Tier-2's $+19.7\%$), whereas zero-shot \Borzoi{} reverses this ordering across every modality (Tier-2/2B outperform Rank-2/3, $0/180$ $\TPGL$ rejections, residual correlation $r_{\mathrm{corr}} \in [-0.068, +0.077]$). \textbf{(b)}~Disjoint-barcode Half~A vs.\ Half~B $\TPGL$ $Z$-scores for $n = 12$ WT vs.\ \texttt{+GABPA} promoter pairs in K562, with two edited promoters replicating above $8\sigma$ on both halves. \textbf{(c)}~Endogenous \texttt{hg38} four-replicate \Borzoi{} control showing sharp bidirectional \emph{GABPA} motif grammar ($p = 3.18 \times 10^{-5}$ SED, $p = 5.56 \times 10^{-5}$ RNA-seq).}
+\label{fig:borzoi}
+\end{figure}
+
+Note that $R^2/r_{\mathrm{res}}$ depends on training noise. For equal-variance halves $X = \mu + \varepsilon_A$ and $Y = \mu + \varepsilon_B$ with signal variance $v$ and noise variance $t$, the plug-in predictor $X$ yields $R^2/\corr(X,Y) = 1 - t/v$. Raw swap counts also depend on $\mathrm{SD}_{\mathrm{pool}}$ ($0.056$--$0.141$ in \Borzoi{} vs.\ $0.399$ in experimental barcodes). We therefore evaluate Table~\ref{tab:borzoi} and Figure~\ref{fig:borzoi}(a) within each row's split protocol and treat raw reversals, Kendall-$\tau$, and swap margins as descriptive.
+
+First-order predictions match experimental K562 well. \Borzoi{} correlates with native promoter strength (CAGE $r_{\mathrm{corr}} = +0.408$, $p = 0.048$; RNA-seq $r_{\mathrm{corr}} = +0.427$, $p = 0.038$; $576$-pair CAGE $p = 7.71 \times 10^{-6}$, RNA-seq $p = 8.34 \times 10^{-5}$). It also produces strong distal activation (up to $+2.387\,\log = 10.9\times$ K562 CAGE at a $2$-kb gap; $67.4\%$ enhancer variance in RNA-seq) and reproducible non-multiplicative residuals across backgrounds ($r_{\mathrm{res}} = 0.643$--$0.809$).
+
+Higher-order structure flips completely. In K562 cells, bilinear Rank-2 captures $+88.4\%$ of $r_{\mathrm{res}}$, beating Tier-2 $\PGL_2^+$ ($+19.7\%$, $4.5\times$ smaller) and Tier-2B \FreeIso{} ($+47.0\%$). In zero-shot \Borzoi{}, 1D Tier-2 $\PGL_2^+$ beats Rank-2 in all three modalities ($+60.1\%$ vs.\ $+51.4\%$ CAGE; $+45.4\%$ vs.\ $+18.8\%$ RNA-seq; $+61.4\%$ vs.\ $+50.6\%$ DNase/ATAC). Likewise, 1D Tier-2B \FreeIso{} beats Rank-3 ($+73.8\%$ vs.\ $+73.4\%$ CAGE; $+61.3\%$ vs.\ $+48.6\%$ RNA-seq; $+76.2\%$ vs.\ $+74.2\%$ DNase/ATAC). Descriptive correlation between \Borzoi{} and K562 residuals stays near zero ($r_{\mathrm{corr}} \in [-0.068, +0.077]$). Under $\TPGL$ ($Z > 5$), \Borzoi{} gives $0/180$ rejections ($0/60$ per modality) against $23/60$ ($38.3\%$) in K562. Single-direction profile likelihood flags $0/60$ RNA-seq, $4/60$ CAGE, and $7/60$ DNase pairs (mild 1D non-M\"obius curvature), versus $39/60$ ($65.0\%$) in K562. Small same-sign raw reversals appear in $3{,}083$ CAGE, $1{,}269$ RNA-seq, and $3{,}315$ DNase quadruples out of $76{,}176$, with none passing $Z > 3$. On the $12 \times 12$ \texttt{+GABPA} subpanel, K562 reduces responsiveness in $6/6$ promoters (median $0.921\times$), whereas zero-shot \Borzoi{} lifts basal CAGE in $5/6$ promoters (up to $+0.211\,\log$) without reducing responsiveness (median $1.010\times$ CAGE, $1.016\times$ RNA-seq).
+
+\subsection{Endogenous \texorpdfstring{\texttt{hg38}}{hg38} four-replicate Borzoi control}\label{subsec:borzoi_endog}
+
+To test whether \Borzoi{} misses these elements or \emph{GABPA} motifs in native chromatin, we scored all $54$ lifted-over \texttt{hg38} loci and $40$ targeted $1$--$38$-bp \emph{GABPA} edits across all four replicates of the human \Borzoi{} ensemble (replicates $0$--$3$, both strands, K562 CAGE and untreated RNA-seq tracks; Figure~\ref{fig:borzoi}(c)).
+
+At endogenous loci, \Borzoi{} distinguishes promoters from enhancers ($\log_2$ CAGE within $1$~kb: $7.29$ vs.\ $2.02$, $p = 1.53 \times 10^{-9}$) and correlates with episomal K562 promoter activity (RNA-seq $\rho = +0.450$, $p = 0.0272$). Over the exact $264$-bp element window, local endogenous K562 CAGE is $4.2\times$ higher at Pole-A than at Pole-B enhancers ($\log_2(\mathrm{CAGE}_{264\,\mathrm{bp}} + 1) = 2.243 \pm 1.512$ vs.\ $0.533 \pm 0.325$, Mann--Whitney $p = 0.0005$; $r_{\mathrm{corr}} = -0.467$, $p = 0.0214$ against experimental PC1).
+
+Adding one $10$-bp \texttt{ACCGGAAGTG} site to the $12$ low-\emph{GABPA} Pole-A endogenous promoters increases K562 CAGE ($9/12$, Wilcoxon $p = 0.0161$), RNA-seq ($11/12$, $p = 0.0010$), and closest-gene mean log-SED (SNP expression difference, $+0.1085$, $11/12$, $p = 0.0010$), with baseline saturation ($r_{\mathrm{corr}} = -0.687$, $p = 0.014$ vs.\ endogenous CAGE). GC-matched disruption of native \emph{GABPA} sites in Pole-B housekeeping promoters reduces CAGE ($7/8$, $p = 0.0234$) and SED ($-0.1380$, $p = 0.0234$), while multi-motif disruption deepens repression $13\times$--$15\times$ at \emph{KBTBD4} and \emph{C1QBP}. Pole-A gain and Pole-B loss separate at $p = 3.18 \times 10^{-5}$ (SED) and $p = 5.56 \times 10^{-5}$ (RNA-seq). Thus local motif recognition is intact, whereas one-dimensional saturation appears when enhancers and promoters are recombined chimerically.
+
+\section{Discussion}\label{sec:discussion}
+
+Two distinct properties govern combinatorial reporter matrices: promoter response curvature along a single axis ($\PGL_2^+$ versus multi-step 1D kinetics) and the number of enhancer channels ($r^*$). Splitting human K562 STARR-seq by disjoint plasmid barcodes removes a $2.2\times$--$6.9\times$ full-pool SE understatement from shared-barcode RNA replicates. Under disjoint-barcode and held-out replicate splits, mammalian assays rule out both single-step $\PGL_2^+$ saturation and two-dimensional quasilinear models ($r^* \ge 3$ on native mouse ESC \emph{Tfcp2l1}). Human K562 residuals track \emph{GABPA} vs.\ \emph{Sp1}/GC and \emph{YY1} vs.\ CpG. On the same sequences, zero-shot \Borzoi{} handles endogenous \emph{GABPA} edits accurately, yet its chimeric residuals reduce to one-dimensional saturation ($0/180$ $\TPGL$ rejections across CAGE, RNA-seq, and DNase/ATAC; near-zero residual correlation with K562).
+
+Three caveats apply. Both \texttt{GSE184426} and \texttt{GSE186265} use episomal reporters (ExP STARR-seq and SuRE), and Theorem~3A bounds $r^*$ within the quasilinear class rather than counting physical complexes; chromatin-integrated combinatorial CRISPRi assays remain needed in native chromatin. In human \texttt{1Kx1K}, median depth near $14$ barcodes per half ($\mathrm{SD} = 0.397$) puts individual $4 \times 6$ submatrices near the Theorem~4B(2) minimax noise floor even though global Rank-3 beats Rank-2 and Tier~2B. Our chimeric \Borzoi{} runs also used replicate~0 at a $2$-kb edge gap in two i.i.d.\ $\mathrm{GC} = 0.41$ backgrounds, which can weaken distal activation compared with native chromatin; native gene-desert contexts, four-replicate ensembles, $10$--$100$-kb spacings, and fine-tuned weights remain open.
+
+\needspace{5\baselineskip}
+\medskip\noindent\textbf{Open Question 7.1 (Exact mammalian cofactor dimension $r^*$ at high barcode depth).}\par\smallskip\noindent
+At barcode depth $B \ge 100$ per pair in a chromatin-integrated human enhancer--promoter screen (above the Theorem~4B(2) floor for $d = 4, 5$), does the Radon-certifiable dimension $r^*$ level off near $3$--$4$ axes, or continue growing across cell types?
+
+\needspace{5\baselineskip}
+\medskip\noindent\textbf{Open Question 7.2 (Optimal sparse experimental designs for joint $\PGL_2^+$ and Radon certification).}\par\smallskip\noindent
+For a synthesis budget of $K \ll E \cdot P$ pairs (such as $15\%$ sparse sampling), which bipartite designs (projective-plane, balanced incomplete block design [BIBD], or anchor-block expanders) maximize joint Fisher information for the $\PGL_2^+$ \v{C}ech $1$-cocycle alongside power for $K_{4,3}$ Radon $r^* \ge 3$ witnesses?
+
+\needspace{6\baselineskip}
+\medskip\noindent\textbf{Conjecture 7.3 (Training-objective origin of one-dimensional saturation dominance in sequence-to-expression models).}\par\smallskip\noindent
+Zero-shot \Borzoi{}'s one-dimensional saturation dominance and near-zero chimeric residual correlation are plausibly driven by single-reference cross-gene training objectives dominated by first-order promoter strength and accessibility. Fine-tuning sequence-to-expression models on combinatorial promoter-swap contrasts (penalizing errors in non-multiplicative residuals, $2 \times 2$ rank reversals, and Radon bipartition margins) should improve chimeric multi-cofactor agreement with K562 without hurting endogenous genomic accuracy.
+
+\subsection*{Data and code availability}
+Public reporter datasets reside at NCBI GEO (\texttt{GSE184426}~\cite{Bergman2022}, \texttt{GSE186265}~\cite{MartinezAra2022}). A companion reproducibility archive, deposited with the Zenodo record of this paper, replays the algebraic checks for Theorems~1A--2, all five synthetic controls, the Radon witnesses of Tables~\ref{tab:human_radon} and~\ref{tab:mouse_radon}, and the \Borzoi{} comparison of Table~\ref{tab:borzoi}, and contains the GPU chimeric \Borzoi{} scoring script; the frozen summaries behind Table~\ref{tab:atlas} are included for inspection.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\appendix
+
+\section{Statistical Estimators, Algebraic Checks, and Five Matched-Noise Controls}\label{app:methods}
+
+\subsection{Explicit statistical estimators and subsetting rules}\label{app:estimators}
+
+All global hierarchy models are fitted strictly on the training half and evaluated on the held-out test half:
+\begin{itemize}
+\item \emph{Tier~1 (multiplicative):} Log-additive row/column mean decomposition $\hat L^{(1)}_{ep} = \hat\mu + \hat\alpha_e + \hat\beta_p$.
+\item \emph{Tier~2 (global $\PGL_2^+$):} Alternating block coordinate descent ($20$ iterations, initialized at Tier~1) fitting $Y_{ep} = a_p + d_p u_e/(1 + c_p u_e)$ ($a_p, c_p \ge 0$, $d_p > 0$) by log-MSE Gauss--Newton over $(a_p, \log d_p, c_p)$ and $\log u_e$.
+\item \emph{Tier~2B (\FreeIso{}, free-order alternating isotonic regression):} Initialized from the Tier-2 ordering of $\hat{\mathbf{u}}$, alternating $4$ rounds of exact per-promoter Pool-Adjacent-Violators isotonic regression (increasing) and exact global re-ranking placing each enhancer $e$ at the rank index minimizing $\sum_p (L^{\mathrm{tr}}_{ep} - \hat f_p(k))^2$.
+\item \emph{Rank-$k$ SVD fits:} Additive Tier~1 plus the rank-$(k-1)$ truncated SVD of the training-half residual $R^{\mathrm{tr}} = L^{\mathrm{tr}} - \hat L^{(1)}$.
+\end{itemize}
+
+For human \texttt{GSE184426}, individual plasmid barcodes within each $(e, p)$ pair are deterministically partitioned $50/50$ by hash parity into disjoint halves $A$ and $B$ (zero shared barcodes, DNA reads, or RNA reads). Within each half ($K$ barcodes, sums $S_r = \sum_b r_b + 0.5$ and $S_d = \sum_b d_b$), the ratio-of-means delta-method variance
+\[
+\widehat{\Var}\bigl(\log(S_r/S_d)\bigr) \;=\; \frac{K}{K-1}\sum_{b=1}^K \left(\frac{r_b + 0.5/K}{S_r} - \frac{d_b}{S_d}\right)^2
+\]
+is moderated via Empirical Bayes ($d_0 = 6$ prior degrees of freedom toward the median per-barcode variance) and conservatively inflated by $\max(1.0, \MAD(z_{\mathrm{cal}}))$, where $z_{\mathrm{cal}} = (L_A - L_B)/\sqrt{\mathrm{SE}_A^2 + \mathrm{SE}_B^2}$.
+
+For mouse SuRE (\texttt{GSE186265}, biological replicates \texttt{br1}, \texttt{br2}, \texttt{br3} with log-activities $L_1, L_2, L_3$), single-replicate variances are estimated strictly from training replicates \texttt{br1} and \texttt{br2} (zero leakage from held-out \texttt{br3}): $v_{\mathrm{rep}} = \frac{1}{2}(L_1 - L_2)^2$, $\chi^2_1$-median-calibrated prior $v_0 = \operatorname{median}(v_{\mathrm{rep}})/0.4549$, and Empirical-Bayes moderated variance $v_{\mathrm{EB}} = (10 v_0 + v_{\mathrm{rep}})/11$ ($d_0 = 10$ prior df). The training average $\frac{1}{2}(L_1 + L_2)$ receives $\mathrm{SE}_{\mathrm{tr}} = \sqrt{0.5\,v_{\mathrm{EB}}}$ and held-out replicate \texttt{br3} receives $\mathrm{SE}_{\mathrm{te}} = \sqrt{v_{\mathrm{EB}}}$ (producing the $\approx 0.202$ floor in Table~\ref{tab:mouse_radon}).
+
+Subsetting rules were fixed before held-out testing: (a)~in \texttt{1Kx1K} ($131 \times 132$), swap tests use the top $90$ promoters by training-half variance ($\binom{90}{2} = 4{,}005$ pairs) across $65$ quantile-spaced enhancers; (b)~in Table~\ref{tab:borzoi} ($24 \times 24$, $\binom{24}{2} = 276$ pairs), $\TPGL$ uses a fixed subset of $60$ promoter pairs while all $276$ pairs enter swap and Kendall-$\tau$ calculations; (c)~Radon beam search selects the top $45$ enhancers by training-half residual SNR, runs coordinate ascent strictly on the training half, and tests the single top witness once on the held-out half. Pairwise contrast $Z$-scores use independent marginal quadrature $\sqrt{\mathrm{SE}_{e_1 p}^2 + \mathrm{SE}_{e_2 p}^2}$, which is conservative whenever within-promoter assay drift covariance $\Cov(\varepsilon_{e_1 p}, \varepsilon_{e_2 p}) \ge 0$.
+
+\subsection{Exact algebraic checks and five matched-noise controls}\label{app:controls}
+
+On the primary codebase, two BLAS thread settings ($1$ vs.\ $16$ threads) reproduced all algebraic checks and synthetic controls bit-exactly with maximum absolute difference $0.000 \times 10^0$ across $95$ metrics; an independent zero-shared-code implementation separately replicated every algebraic identity and synthetic-control regime with matching statistical conclusions:
+
+\begin{enumerate}
+\item \emph{Five-state non-equilibrium King--Altman cycle and $\RP^1$ pole relocation (Theorems~1A--1B):} On $60$ enhancers and $25$ random activating ($b_p - a_p c_p > 0$) strongly connected five-state Markov cycles violating detailed balance, all $300/300$ ($100\%$) promoter pairs gave $\det g_{pq} > 0$, with $\max \sigma_4(M_{pq})/\sigma_1(M_{pq}) = 6.02 \times 10^{-16}$, max relative cross-ratio drift $6.00 \times 10^{-13}$, and max \v{C}ech $1$-cocycle error $8.85 \times 10^{-14}$. Explicit $\RP^1$ pole relocation gave $25/25$ strictly positive $(a_p, b_p, c_p, b_p - a_p c_p > 0)$ realizations (max reconstruction error $5.51 \times 10^{-14}$; independent code $1.01 \times 10^{-13}$).
+\item \emph{Three-state Pol~II degree-$(2,2)$ witness (Theorem~2):} At $E = 4$ distinct strengths, pairing recruitment-only and dual recruitment-plus-pause-release promoters gave strictly monotone curves ($0$ swaps) with $\sigma_4(M_{pq})/\sigma_1(M_{pq}) = 4.48 \times 10^{-3}$ (independent code $8.75 \times 10^{-3} > 0$).
+\item \emph{Five matched-noise synthetic controls ($70 \times 35$ primary / $80 \times 40$ independent replication):}
+\begin{itemize}
+\item \emph{Control~1 (Tier-1 multiplicative):} $\TPGL$ ($Z > 5$) $= 0/120$ rejections ($0/150$ independent replication); held-out $Z > 5$ swaps $= 0/595$ ($0/780$ independent replication).
+\item \emph{Control~2 (Tier-2 $\PGL_2^+$ saturating telegraph, $20\times$ spread in $a_p, c_p$):} Tier-2 raised held-out $R^2$ from $0.9378$ to $0.9948$, with $0/120$ $\TPGL$ rejections (median $Z = -0.07$; independent replication $0/150$, median $+0.01$) and $0/595$ ($0/780$) swaps.
+\item \emph{Control~3 (Tier-2B two-step King--Altman degree-$(2,2)$):} $5/120$ $\TPGL$ rejections; $0/595$ swaps.
+\item \emph{Control~4 (Tier-2B 1D non-M\"obius Hill, $\gamma_p \in [0.5, 2.2]$):} $64/120$ ($53.3\%$, median $Z = +5.86$; independent replication $91/150$, median $+8.59$) $\TPGL$ rejections with $0/595$ ($0/780$; $0/2{,}340$ across the three replicated 1D controls, Controls~1, 2, and~4) swap rejections.
+\item \emph{Control~5 (synthetic $r = 2$ monotone bilinear, true $r^* = 2$):} $108/120$ $\TPGL$ rejections, $426/595$ ($71.6\%$) held-out $Z > 5$ activating-1D swaps, and $0$ Radon $r^* \ge 3$ rejections ($\min Z_{\mathrm{test}} = -1.32$).
+\end{itemize}
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Avsec2021}
+\v{Z}.~Avsec et al., \emph{Effective gene expression prediction from sequence by integrating long-range interactions}, Nature Methods \textbf{18} (2021), 1196--1203.
+
+\bibitem{Bergman2022}
+D.~T. Bergman et al., \emph{Compatibility rules of human enhancer and promoter sequences}, Nature \textbf{607} (2022), 176--184.
+
+\bibitem{Estrada2016}
+J.~Estrada, F.~Wong, A.~DePace, and J.~Gunawardena, \emph{Information integration and energy expenditure in gene regulation}, Cell \textbf{166} (2016), 234--244.
+
+\bibitem{Forster2002}
+J.~Forster, \emph{A linear lower bound on the unbounded error probabilistic communication complexity}, J. Comput. System Sci. \textbf{65} (2002), 612--625.
+
+\bibitem{Fulco2019}
+C.~P. Fulco et al., \emph{Activity-by-contact model of enhancer--promoter regulation from thousands of CRISPR perturbations}, Nature Genetics \textbf{51} (2019), 1664--1669.
+
+\bibitem{HongCohen2022}
+C.~K.~Y. Hong and B.~A. Cohen, \emph{Genomic environments scale the activities of diverse core promoters}, Genome Research \textbf{32} (2022), 85--96.
+
+\bibitem{Huang2023}
+C.~Huang et al., \emph{Personal transcriptome variation is poorly explained by current genomic deep learning models}, Nature Genetics \textbf{55} (2023), 2056--2059.
+
+\bibitem{KingAltman1956}
+E.~L. King and C.~Altman, \emph{A schematic method of deriving the rate laws for enzyme-catalyzed reactions}, J. Phys. Chem. \textbf{60} (1956), 1375--1378.
+
+\bibitem{Linder2025}
+J.~Linder, D.~Srivastava, H.~Yuan, V.~Agarwal, and D.~R. Kelley, \emph{Predicting RNA-seq coverage from DNA sequence as a unifying model of gene regulation}, Nature Genetics \textbf{57} (2025), 949--961.
+
+\bibitem{MartinezAra2022}
+M.~Martinez-Ara, F.~Comoglio, J.~van Arensbergen, and B.~van Steensel, \emph{Systematic analysis of intrinsic enhancer--promoter compatibility in the mouse genome}, Molecular Cell \textbf{82} (2022), 2519--2531.
+
+\bibitem{MartinezAra2024}
+M.~Martinez-Ara, F.~Comoglio, and B.~van Steensel, \emph{Large-scale analysis of the integration of enhancer-enhancer signals by promoters}, eLife \textbf{12} (2024), RP91994, \url{https://doi.org/10.7554/eLife.91994}
+
+\bibitem{Myint2019}
+L.~Myint, D.~G. Avramopoulos, L.~A. Goff, and K.~D. Hansen, \emph{Linear models enable powerful differential activity analysis in massively parallel reporter assays}, BMC Genomics \textbf{20} (2019), 209.
+
+\bibitem{PeccoudYcart1995}
+J.~Peccoud and B.~Ycart, \emph{Markovian modeling of gene-product synthesis}, Theor. Popul. Biol. \textbf{48} (1995), 222--234.
+
+\bibitem{Radon1921}
+J.~Radon, \emph{Mengen konvexer K\"orper, die einen gemeinsamen Punkt enthalten}, Math. Ann. \textbf{83} (1921), 113--115.
+
+\bibitem{Sasse2023}
+A.~Sasse et al., \emph{Benchmarking of deep neural networks for predicting personal gene expression from DNA sequence highlights shortcomings}, Nature Genetics \textbf{55} (2023), 2060--2064.
+
+\bibitem{SheaAckers1985}
+M.~A. Shea and G.~K. Ackers, \emph{The $O_R$ control system of bacteriophage lambda: A physical-chemical model for gene regulation}, J. Mol. Biol. \textbf{181} (1985), 211--230.
+
+\bibitem{Zuin2022}
+J.~Zuin et al., \emph{Nonlinear control of transcription through enhancer--promoter interactions}, Nature \textbf{604} (2022), 571--577.
+
+\end{thebibliography}
+
+\end{document}

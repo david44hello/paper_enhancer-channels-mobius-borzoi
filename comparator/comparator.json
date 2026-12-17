@@ -1,0 +1,42 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "EnhancerChannels",
+  "definition_names": [],
+  "theorem_names": [
+    "EnhancerChannels.markovChainTreeTheorem",
+    "EnhancerChannels.thm1A_rational_collapse",
+    "EnhancerChannels.thm1A_multistate_degree",
+    "EnhancerChannels.thm1A_repressing_example",
+    "EnhancerChannels.thm1A_activating_examples",
+    "EnhancerChannels.thm1B_equivalence",
+    "EnhancerChannels.thm1B_three_consequences",
+    "EnhancerChannels.thm1B_identification",
+    "EnhancerChannels.thm1B_gauge",
+    "EnhancerChannels.tier1_iff_minors",
+    "EnhancerChannels.tier2_iff_thm1B",
+    "EnhancerChannels.tier2B_iff_comonotone",
+    "EnhancerChannels.tier2BWeak_iff_no_reversal",
+    "EnhancerChannels.tier3_reversal_excludes",
+    "EnhancerChannels.thm2_strict_chain",
+    "EnhancerChannels.thm2_polII_flux",
+    "EnhancerChannels.thm2_polII_witness",
+    "EnhancerChannels.rem_swaps_vs_signed",
+    "EnhancerChannels.thm3A_radon_bound",
+    "EnhancerChannels.modelA_quasilinear",
+    "EnhancerChannels.modelB_quasilinear",
+    "EnhancerChannels.thm3B_signRank_le",
+    "EnhancerChannels.thm3B_forster",
+    "EnhancerChannels.thm5_ordinal_invariance",
+    "EnhancerChannels.thm5_reversal_quadruple",
+    "EnhancerChannels.thm5_crossRatio_invariance",
+    "EnhancerChannels.thm5_projective_invariance",
+    "EnhancerChannels.table3_human_radon",
+    "EnhancerChannels.table4_mouse_radon"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,36 @@
+paper_claim	paper_lines	lean_declaration	scope_class	scope_notes
+Proof of Theorem 1A, Kirchhoff's matrix-tree theorem for Markov chains [KingAltman1956, Estrada2016]	155	EnhancerChannels.markovChainTreeTheorem	PROVED	The cited result is proved here for every finite Markov graph with nonnegative rates and positive normaliser; it is not assumed.
+Theorem 1A(1), degree-(1,1) rational collapse and orientation trichotomy	145-149;155-157	EnhancerChannels.thm1A_rational_collapse	PROVED	The Markov chain tree theorem used by the printed proof is itself proved (markovChainTreeTheorem).
+Theorem 1A(1), repressing two-state example Y = 1/(2+u)	149	EnhancerChannels.thm1A_repressing_example	PROVED	
+Theorem 1A(1), activating subclass examples (multiplicative, additive, telegraph, Shea-Ackers)	149	EnhancerChannels.thm1A_activating_examples	PROVED	Coefficient sign checks and the telegraph formula in activating form; the word 'strictly' (strict containment) is not covered.
+Theorem 1A(2), multi-state degree-(m,m) bound	150;159	EnhancerChannels.thm1A_multistate_degree	PROVED	The Markov chain tree theorem used by the printed proof is itself proved (markovChainTreeTheorem).
+Theorem 1B, equivalence of (1)-(4)	162-176;180-196	EnhancerChannels.thm1B_equivalence	PROVED	
+Theorem 1B(3), comonotonicity and Cech 1-cocycle identity	171	EnhancerChannels.thm1B_three_consequences	PROVED	Cocycle stated as equality in PGL2(R) (proportional coefficients).
+Theorem 1B, identification of u up to PGL2+(R)	177	EnhancerChannels.thm1B_identification	PROVED	
+Theorem 1B, physical gauge family (lambda, s, V*) and the boundary gauge s = 0	177;185-195	EnhancerChannels.thm1B_gauge	PROVED	Sufficiency: every (lambda, s, V*) in the stated ranges gives a physical realization. That these ranges are exactly the physical gauges is not covered.
+Section 3, Tier 1 characterized by vanishing 2x2 minors	202	EnhancerChannels.tier1_iff_minors	PROVED	
+Section 3, Tier 2 characterized by Theorem 1B	203	EnhancerChannels.tier2_iff_thm1B	PROVED	Tier 2 takes enhancer strengths u_e >= 0, as in Theorem 1A.
+Section 3, Tier 2B characterized by strict comonotonicity	204	EnhancerChannels.tier2B_iff_comonotone	PROVED	
+Section 3, weak Tier 2B and absence of strict reversals	204	EnhancerChannels.tier2BWeak_iff_no_reversal	PROVED	
+Section 3, Tier 3: a strict reversal falsifies every activating or non-decreasing 1D model	205	EnhancerChannels.tier3_reversal_excludes	PROVED	Excludes every activating (strictly increasing) and every weakly non-decreasing 1D model; signed 1D models are not excluded (Remark 3.1).
+Remark 3.1, a repressing single-channel promoter reverses enhancer order	208-209	EnhancerChannels.rem_swaps_vs_signed	PROVED	Theorem 3A shows that a 3x2 Radon witness suffices for r* >= 2 with repression; that it is required (minimality) is not formalized.
+Theorem 2, strict four-tier inclusion chain	212-213	EnhancerChannels.thm2_strict_chain	PROVED	
+Theorem 2, King-Altman steady-state flux of the three-state Pol II cycle	213-216;221-223	EnhancerChannels.thm2_polII_flux	PROVED	
+Theorem 2, three-state Pol II witness: Tier 2B, rank M_pq = 4, not Tier 2	217;225-227	EnhancerChannels.thm2_polII_witness	PROVED	Every column runs a Pol II cycle with admissible parameters (k_term > 0, k_off >= 0, alpha_0, beta_0, beta_1 >= 0, alpha_1 > 0, beta_0 + beta_1 > 0); q also has k_off > 0 and the two non-cancellation conditions.
+Section 4, Models A and B lie in the quasilinear class	232-236;247	EnhancerChannels.modelA_quasilinear;EnhancerChannels.modelB_quasilinear	PROVED	
+Theorem 3A, quasilinear Radon-bipartition bound r* >= d	238-248	EnhancerChannels.thm3A_radon_bound	PROVED	Radon's theorem is Mathlib's Convex.radon_partition.
+Remark 4.1, witness compactness bounds and minimal witness sizes	250-256		NOT-FORMALIZED	Not formalized in this release.
+Theorem 3B, sign-rank at most r + 1 under Models A and B	258-259	EnhancerChannels.thm3B_signRank_le	PROVED	Under Model A or Model B.
+Theorem 3B, Forster lower bound on r*	259	EnhancerChannels.thm3B_forster	PROVED-GIVEN	Under Model A or Model B, given Forster's theorem for the sign matrix S(t) (hypothesis hF : ForsterBound S).
+Theorem 3B, statistical certification via a union bound	259		NOT-FORMALIZED	Statistical procedure; not formalized here.
+Theorem 4A, symmetric projective profile-likelihood test and chi-square limit	262-276		NOT-FORMALIZED	Rests on a second-order likelihood expansion; not formalized here.
+Theorem 4B, matching minimax detection rates	285-310		NOT-FORMALIZED	Rests on minimax lower-bound theory (Le Cam, Ingster-Suslina); not formalized here.
+Section 5.2, Table 3: human K562 3x3 Radon witness, r* >= 2	333;361-381	EnhancerChannels.table3_human_radon	PROVED	Stated for exp of the printed log values: every bipartition is separated by some column (the proof may use a different separating column than the printed list), so the quasilinear models with small r are excluded for these values; the statistical confidence is not formalized.
+Section 5.3, Table 4: native mouse Tfcp2l1 4x6 Radon witness, r* >= 3	385;387-408	EnhancerChannels.table4_mouse_radon	PROVED	Stated for exp of the printed log values: every bipartition is separated by some column (the proof may use a different separating column than the printed list), so the quasilinear models with small r are excluded for these values; the statistical confidence is not formalized.
+Theorem 5(1), ordinal invariance of reversals and Radon witnesses	423;429	EnhancerChannels.thm5_ordinal_invariance;EnhancerChannels.thm5_reversal_quadruple	PROVED	
+Theorem 5(2), invariance of cross-ratios	424;429	EnhancerChannels.thm5_crossRatio_invariance	PROVED	
+Theorem 5(2), Tier 2 membership, Hadamard rank 3 and covariance of the null map	424;429	EnhancerChannels.thm5_projective_invariance	PROVED	Covariance stated for oriented null maps of Theorem 1B(3).
+Section 5.1, oracle R^2 ceiling identities for noisy halves	322		NOT-FORMALIZED	Population variance identities; not formalized here.
+Section 6, R^2/corr = 1 - t/v for equal-variance halves	473		NOT-FORMALIZED	Population variance identity; not formalized here.
+Sections 5-6 and Appendix A, data analyses, Borzoi runs and synthetic controls	312-485;513-550		NOT-COUNTED	Records of computer runs and their printed numbers.
+Section 7, discussion, open questions and Conjecture 7.3	487-503		NOT-COUNTED	Discussion, questions and a conjecture; no claim is made.
