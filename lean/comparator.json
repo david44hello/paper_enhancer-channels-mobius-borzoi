@@ -1,0 +1,41 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "EnhancerChannels.thm1A_single_state",
+    "EnhancerChannels.thm1A_repressing_example",
+    "EnhancerChannels.thm1A_activating_subclass",
+    "EnhancerChannels.thm1A_multistate",
+    "EnhancerChannels.thm1B_equivalence",
+    "EnhancerChannels.thm1B_cocycle",
+    "EnhancerChannels.thm1B_identification",
+    "EnhancerChannels.thm1B_gauge_family",
+    "EnhancerChannels.thm2_strict_chain",
+    "EnhancerChannels.thm2_polII_flux",
+    "EnhancerChannels.thm2_polII_witness",
+    "EnhancerChannels.models_quasilinear",
+    "EnhancerChannels.thm3A_radon_bound",
+    "EnhancerChannels.table3_human_radon",
+    "EnhancerChannels.table4_mouse_radon",
+    "EnhancerChannels.thm3B_signRank",
+    "EnhancerChannels.thm3B_spectral_bound",
+    "EnhancerChannels.thm4A_symmetry",
+    "EnhancerChannels.thm4A_involution",
+    "EnhancerChannels.thm4A_inverse_not_admissible",
+    "EnhancerChannels.thm4A_limit",
+    "EnhancerChannels.thm4B_swap",
+    "EnhancerChannels.thm4B_search",
+    "EnhancerChannels.thm4B_radon",
+    "EnhancerChannels.thm5_ordinal_invariance",
+    "EnhancerChannels.thm5_crossRatio_invariance",
+    "EnhancerChannels.thm5_projective_invariance",
+    "EnhancerChannels.thm5_kernel_covariance"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

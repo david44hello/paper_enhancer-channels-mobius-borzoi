@@ -1,0 +1,10 @@
+Copyright (C) Dave Goel 2026--now.
+
+The eight Lean files in lean/EnhancerChannels/External/CslibFrontier/ are taken from cslib-frontier,
+https://github.com/cslib-community/cslib-frontier, commit f0eaf35eb76b91b54f5f62da8358e3f423a724d5,
+Copyright (c) 2026 Samuel Schlesinger, licensed under the Apache License, Version 2.0 (LICENSE). Each file names its
+authors at the top: Samuel Schlesinger, in one file also Karn Seth and Sam McGuire.
+
+The files keep their original names and folders. They were changed: declarations that are not needed here and the
+comments about them were left out, the imports were changed, and some proofs were adapted from Lean 4.37.0 to
+Lean 4.35.0.
