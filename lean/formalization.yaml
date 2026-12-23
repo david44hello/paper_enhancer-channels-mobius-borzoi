@@ -1,0 +1,272 @@
+version: v0.4
+project:
+  name: >-
+    Rational collapse, kinetic tiers, Radon bounds and detection thresholds for tables with few latent channels
+  description: >-
+    Twenty-eight compared theorems about tables Y(e,p) of real numbers that are driven by few latent variables, with
+    all objects defined concretely: finite Markov graphs and their stationary distributions, Moebius maps, quasilinear
+    models, Gaussian errors and randomized tests. (1A) If an input u >= 0 enters linearly at one state of a finite
+    strongly connected Markov graph, with positive constant rates out of all other states and nonnegative output
+    weights, the stationary output is (a + b u)/(1 + c u) with a, b, c >= 0, and it increases, decreases or is
+    constant by the sign of b - a c (thm1A_single_state), with a decreasing example (thm1A_repressing_example). As
+    functions of u the increasing responses strictly contain five standard families, the last one being the increasing
+    responses of driven cycles without loops (thm1A_activating_subclass). Input at m states gives a quotient of
+    polynomials of degree at most m wherever all rates out of these states are positive (thm1A_multistate). (1B) For
+    positive tables with E >= 4, P >= 2 and at least four distinct values in each column, a realization by one
+    activating channel, a realization by Moebius maps without a pole on the interval of the strengths, rank 3 of the
+    lifted matrices with orientation, and equal order with equal cross-ratios are equivalent (thm1B_equivalence). For
+    the tables that satisfy them the null maps obey a cocycle identity (thm1B_cocycle), the strengths are unique up to
+    a Moebius map (thm1B_identification), and a family with three parameters gives realizations with positive
+    constants (thm1B_gauge_family). (2) For E, P >= 4 four classes of positive tables with at least four distinct
+    values in each column form a strict chain (thm2_strict_chain). The flux of a cycle with three states
+    (thm2_polII_flux) separates the second class from the third (thm2_polII_witness). (3A) If every bipartition of d +
+    1 rows, d >= 2, is strictly separated by some column, every quasilinear model needs at least d cofactors, r* >= d
+    (thm3A_radon_bound). The class contains the linear-index and the rational models of the paper
+    (models_quasilinear). For the printed values of two tables this gives r* >= 2 (table3_human_radon) and r* >= 3
+    (table4_mouse_radon). (3B) If a table has a quasilinear model with r cofactors and no entry of a submatrix meets
+    its threshold, the sign matrix has sign-rank at most r + 1 (thm3B_signRank). For m x n submatrices with m, n >= 1
+    and such thresholds, Forster's theorem, which is a hypothesis, gives a spectral lower bound on r*
+    (thm3B_spectral_bound). (4A) The profile-likelihood statistic for one channel is symmetric for positive standard
+    deviations (thm4A_symmetry). Its admissible pairs have an involution (thm4A_involution), and inverting the map at
+    fixed strengths can leave the admissible set (thm4A_inverse_not_admissible). If the true values of a second column
+    are the image of those of the first under an admissible Moebius map, with at least four distinct values, if all
+    errors are independent and asymptotically Gaussian with standard deviations tau sqrt(v) for fixed v > 0, and if
+    tau tends to 0, then the statistic converges in distribution to chi-square with E - 3 degrees of freedom
+    (thm4A_limit). (4B) For error probabilities 0 < alpha < 1/4 the detection thresholds are determined up to
+    constants for a swap on a fixed quadruple (thm4B_swap), for a swap at an unknown place of an E x P table with E, P
+    >= 2 (thm4B_search), and for r* >= d against linear-index models with at most d - 1 cofactors, d >= 2, with one
+    pre-selected column and orientation for each bipartition (thm4B_radon). (5) Links that increase strictly on the
+    values of their column keep each reversal and each separation (thm5_ordinal_invariance). A Moebius link with
+    nonzero determinant and no pole at four distinct values keeps their cross-ratio (thm5_crossRatio_invariance). If
+    all links have positive determinant and no pole on the interval of their column, they move the null line by one
+    invertible matrix (thm5_kernel_covariance), and for tables as in (1B) they keep the second class and rank 3 if the
+    new values are positive (thm5_projective_invariance).
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.ST, q-bio.QM]
+  msc2020: [62C20, 62F05, 52A35, 60J27, 92C42]
+sources:
+- title: "Mammalian Enhancers Use at Least Three Channels While Zero-Shot Borzoi Collapses to One"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25327197
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25327197
+  relationship: formalizes
+  note: >-
+    Preprint, version 2. 10.5281/zenodo.25327197 is the concept DOI for all versions. The compared statements follow
+    Theorems 1A, 1B, 2, 3A, 3B, 4A, 4B and 5 and Tables 3 and 4.
+- title: "A linear lower bound on the unbounded error probabilistic communication complexity"
+  authors: [Jürgen Forster]
+  id: 10.1016/S0022-0000(02)00019-3
+  type: paper
+  location: https://doi.org/10.1016/S0022-0000(02)00019-3
+  relationship: other
+  note: >-
+    J. Comput. System Sci. 65 (2002), 612-625. The general lower bound for the sign-rank by the spectral norm is the
+    hypothesis ForsterTheorem of thm3B_spectral_bound.
+- title: "An Elementary Proof of a Matrix Tree Theorem for Directed Graphs"
+  authors: [Patrick De Leenheer]
+  id: 10.1137/19M1265193
+  type: paper
+  location: https://doi.org/10.1137/19M1265193
+  relationship: background
+  note: >-
+    SIAM Rev. 62 (2020), 716-726. A form of the Markov chain tree theorem. It is proved in the library and is not a
+    hypothesis.
+- title: "Mengen konvexer Körper, die einen gemeinsamen Punkt enthalten"
+  authors: [Johann Radon]
+  id: 10.1007/BF01464231
+  type: paper
+  location: https://doi.org/10.1007/BF01464231
+  relationship: background
+  note: >-
+    Math. Ann. 83 (1921), 113-115. Radon's theorem, used through Mathlib. It is not a hypothesis.
+related_formalizations:
+- id: https://github.com/david44hello/paper_enhancer-channels-mobius-borzoi/tree/47e58aacf08ccff29c2d679945830752413a653a/lean
+  relationship: builds-on
+  note: >-
+    The Lean files published with version 1 of the same paper. This package adds Theorems 4A and 4B, the spectral
+    bound for r* itself, the strict inclusions of Theorem 1A, the existence and uniqueness of the stationary
+    distributions, the printed bounds of the gauge family, the witness of Theorem 2 with arbitrary increasing further
+    columns, and the covariance of the null line. Most other statements and proofs are kept. RegistryChallenge.lean is
+    new.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Rational collapse, kinetic tiers, Radon bounds and detection thresholds for tables with few latent channels
+  abstract: >-
+    Machine-checked proofs of the eight theorems of the source paper, except a remark on statistical certification in
+    Theorem 3B: the rational collapse of Markov cycles with input at one state, four equivalent descriptions of tables
+    with one activating channel, a strict chain of four classes of tables, lower bounds on the number of latent
+    cofactors by Radon's theorem and by sign-ranks, the chi-square limit of a profile-likelihood statistic for tables
+    with one channel, detection thresholds up to constants for swaps and for Radon witnesses, and invariance under
+    calibration links. For the printed values of one table with four rows and six columns at least three cofactors are
+    needed. Forster's theorem on sign-ranks is an explicit hypothesis of the spectral bound. All other statements
+    assume no outside result.
+status:
+  completeness: complete
+  scope: >-
+    The twenty-eight compared theorems state the eight theorems of the paper with their parts, the inclusion of its
+    Models A and B in the quasilinear class, and the bounds on r* for the printed values of Tables 3 and 4. Only
+    thm3B_spectral_bound assumes an outside result, Forster's theorem. Not formalized are Remark 4.1, the remark in
+    Theorem 3B on statistical certification by a union bound, the numerical fit of the statistic, and the data
+    analyses and model runs of the paper. The two table theorems speak about the printed numbers and not about their
+    uncertainty. CLAIM_MAP.tsv lists all of this.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    The strict inclusions of Theorem 1A are stated for functions of u, and the driven cycles there have arcs between
+    different states. Theorem 3B is stated for the whole quasilinear class, which contains Models A and B, and for m,
+    n >= 1. Theorem 4A is stated for two different promoters, and the full rank of the Jacobian is proved instead of
+    assumed. Theorem 4B is stated with an explicit definition of a test and its threshold, for 0 < alpha < 1/4 in all
+    parts, with margins on the log scale and distinct pre-selected columns. For the search in the full matrix the term
+    log(E P) is added under the root. Poles are excluded on whole intervals in Theorems 1B and 5(2). The links in
+    Theorem 5(1) need only increase strictly on the values of their column. Several proofs differ from the printed
+    ones. WHAT_TO_READ.md has the details.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: EnhancerChannels
+  statements:
+  - source: "Theorem 1A(1), rational collapse and trichotomy, Section 2. For each promoter there are a, b, c >= 0 independent of u with output (a + b u)/(1 + c u) for every u >= 0, also where all rates out of the input state vanish. Existence and uniqueness of the stationary distribution are part of the conclusion. Arcs out of the input state that the enhancer does not act on have slope 0. All arcs out of other states have positive constant rates, and the output weights are nonnegative. Loops and parallel arcs are allowed."
+    lean: EnhancerChannels.thm1A_single_state
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1A(1), repressing example 1/(2 + u), Section 2. For u >= 0, with existence and uniqueness of the stationary distribution."
+    lean: EnhancerChannels.thm1A_repressing_example
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1A(1), the activating subclass strictly contains the five printed families, Section 2. Stated for functions of u >= 0. For driven cycles the arcs join different states."
+    lean: EnhancerChannels.thm1A_activating_subclass
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1A(2), degree at most m for input at m states, Section 2. At every u >= 0 at which all rates out of the m states are positive, as printed. Existence and uniqueness of the stationary distribution are part of the conclusion. The graph has at least one state."
+    lean: EnhancerChannels.thm1A_multistate
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1B, equivalence of (1) to (4), Section 2. For positive tables with at least four enhancers and two promoters, and at least four distinct values in each column. Pole-free means without a pole on the whole interval from the least to the greatest strength."
+    lean: EnhancerChannels.thm1B_equivalence
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1B(3), equal order and ties, and the cocycle identity, Section 2. For positive tables with at least four distinct values in each column. The identity holds in PGL2(R), that is, up to a nonzero factor of the coefficients."
+    lean: EnhancerChannels.thm1B_cocycle
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1B, the strengths are unique up to PGL2+(R), Section 2. For tables as in the equivalence and two realizations as in statement (2)."
+    lean: EnhancerChannels.thm1B_identification
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1B, the three-parameter gauge family, Section 2. For tables that satisfy (1) to (4) and lambda > 0, with the printed bounds for V* and s. The interval for V* is not empty, s_max > 0, the smallest strength is s, and different parameters give different strengths. As in the paper, the family is contained in the physical realizations. That it contains all of them is not claimed."
+    lean: EnhancerChannels.thm1B_gauge_family
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2, the strict chain of tiers, Section 3. For every size E, P >= 4, within the positive tables with at least four distinct values in each column."
+    lean: EnhancerChannels.thm2_strict_chain
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2, the flux of the three-state Pol II cycle, Section 3. For nonnegative rates with k_term > 0, if k_on > 0 or k_off + k_rel > 0. In the remaining case the printed denominator is zero. Existence and uniqueness of the stationary distribution are part of the conclusion."
+    lean: EnhancerChannels.thm2_polII_flux
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2, the Pol II witness, Section 3. The condition k_off > 0 for the dual-step promoter and both printed non-cancellation conditions are hypotheses. The other columns are positive and strictly increasing in the strength. The rates k_off and k_term may differ between the two promoters."
+    lean: EnhancerChannels.thm2_polII_witness
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 4, Models A and B lie in the quasilinear class, Section 4."
+    lean: EnhancerChannels.models_quasilinear
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3A, r* >= d from a Radon witness, Section 4. r* is the least r for which a quasilinear model with r cofactors exists. The theorem also says that this minimum is attained for every table. Radon's theorem is part of Mathlib."
+    lean: EnhancerChannels.thm3A_radon_bound
+    module: RegistryChallenge
+    status: proved
+  - source: "Table 3, r* >= 2 for the printed human values, Section 5.2. For exp of the printed log values. Nothing is said about the statistical confidence of these values."
+    lean: EnhancerChannels.table3_human_radon
+    module: RegistryChallenge
+    status: proved
+  - source: "Table 4 and the title, r* >= 3 for the printed mouse Tfcp2l1 values, Section 5.3. For exp of the printed log values. Nothing is said about the statistical confidence of these values."
+    lean: EnhancerChannels.table4_mouse_radon
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3B, sign-rank at most r + 1, Section 4. For the whole quasilinear class, which contains Models A and B, and thresholds that no entry of the submatrix meets."
+    lean: EnhancerChannels.thm3B_signRank
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3B, the spectral lower bound on r*, Section 4. For m, n >= 1 and thresholds that no entry of the submatrix meets, with r* of the quasilinear class. Forster's theorem is a hypothesis. It assumes ForsterTheorem."
+    lean: EnhancerChannels.thm3B_spectral_bound
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4A, symmetry of the statistic, Section 4. For all data and all positive standard deviations."
+    lean: EnhancerChannels.thm4A_symmetry
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4A, the involution of the admissible pairs, Section 4. Doing it twice gives back the pair."
+    lean: EnhancerChannels.thm4A_involution
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4A, inverting g at a fixed y need not preserve admissibility, Section 4. One example with four distinct values."
+    lean: EnhancerChannels.thm4A_inverse_not_admissible
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4A, chi-square limit with E - 3 degrees of freedom, Section 4. The true values of the second promoter are the image of those of the first under an admissible Moebius map. The promoters are different, so their columns have separate errors, and there are at least four distinct values. The standard deviations are tau sqrt(v) with fixed v > 0, and tau tends to 0. The standardized errors are independent and converge in distribution to N(0, 1). Gaussian errors are a special case. The full rank of the Jacobian is proved and not assumed."
+    lean: EnhancerChannels.thm4A_limit
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4B(1), swap on a fixed quadruple, Section 4. For 0 < alpha < 1/4, where both error probabilities of a possibly randomized test are at most alpha. The null consists of the strictly increasing or of the weakly increasing one-dimensional models. The constants depend on nothing."
+    lean: EnhancerChannels.thm4B_swap
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4B(1), search in the full matrix, Section 4. The rate is sigma sqrt((log(1/alpha) + log(E P))/B) for E, P >= 2 and 0 < alpha < 1/4. So the term log(E P) is added under the root."
+    lean: EnhancerChannels.thm4B_search
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4B(2), the Radon rate, Section 4. For d >= 2 and 0 < alpha < 1/4. The 2^d - 1 pre-selected columns are distinct, one for each bipartition with a given orientation, and the margin is measured on the log scale. The null is Model A with at most d - 1 cofactors. The constants do not depend on d, alpha, sigma or B."
+    lean: EnhancerChannels.thm4B_radon
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5(1), ordinal invariance, Section 6. The link of a promoter need only increase strictly on the values of its column. Each quadruple is a reversal after calibration if and only if it was one before."
+    lean: EnhancerChannels.thm5_ordinal_invariance
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5(2), cross-ratios, Section 6. For four distinct values and a map with nonzero determinant and no pole at them."
+    lean: EnhancerChannels.thm5_crossRatio_invariance
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5(2), Tier 2, Hadamard rank 3 and the null map, Section 6. The links have no pole on the interval of their column, and the calibrated values are positive. At least four enhancers and two promoters."
+    lean: EnhancerChannels.thm5_projective_invariance
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5(2), covariance of the null line, Section 6. For links with positive determinant and no pole on the interval of their column. Without a condition on the generator of the null line, for every rank."
+    lean: EnhancerChannels.thm5_kernel_covariance
+    module: RegistryChallenge
+    status: proved
