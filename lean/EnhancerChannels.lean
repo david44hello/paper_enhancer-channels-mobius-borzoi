@@ -2,4 +2,6 @@
 module
 
 public import EnhancerChannels.Defs.Basic
+public import EnhancerChannels.Defs.Trees
 public import EnhancerChannels.Paper.Statements
+public import EnhancerChannels.Paper.Supporting

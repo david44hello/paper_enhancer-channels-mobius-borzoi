@@ -1,50 +1,54 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.Convex.Radon
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
-public import Mathlib.Data.Set.Card
 public import Mathlib.Basic.Sign.Basic
+public import Mathlib.Data.EReal.Basic
+public import Mathlib.Data.Set.Card
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# Definitions for the enhancer-channel statements
+# The definitions that the compared statements use
 
-The named objects that the statements use.
+* Cross-ratios and real Möbius maps, given by four coefficients.
+* Activity matrices `Y : Matrix ι κ ℝ`, rows = enhancers, columns = promoters, and the four statements of Theorem 1B.
+* The kinetic tiers of Section 3.
+* Markov promoter graphs with their stationary distributions and readouts (Theorem 1A), and the three-state Pol II cycle
+  (Theorem 2).
+* Quasilinear cofactor models, the cofactor dimension `r*`, Radon witnesses and sign matrices (Theorems 3A and 3B).
+* The profile-likelihood statistic of Theorem 4A, and tests and detection thresholds of Theorem 4B.
+* Response functions of one promoter (Theorem 1A), calibration links (Theorem 5) and the printed tables.
 
-* `crossRatio`, `Mobius` (a real Möbius map by its four coefficients), `Mobius.eval`,
-  `Mobius.det`, `Mobius.PoleFreeOn`, `Mobius.comp`, `Mobius.inv`, `Mobius.ProjEq`.
-* Activity matrices `Y : Matrix ι κ ℝ` (rows = enhancers, columns = promoters): `IsPositive`,
-  `hadamardLift` (the matrix `M_pq`), `StrictlyComonotone`, `sampleHull`.
-* The four statements of Theorem 1B: `ActivatingKARealization`, `PoleFreePGLRealization`,
-  `HadamardRankThreeOriented`, `CrossRatioInvariant`; the gauge map `gaugeMap`.
-* The tiers of Section 3: `Y4`, `Tier1`, `Tier2`, `Tier2B`, `Tier2BWeak`, `HasStrictReversal`.
-* Markov promoter graphs for Theorem 1A: `MarkovGraph`, `IsInTree`, `kingAltmanWeight`,
-  `kingAltmanNormaliser`, `IsStationary`, `MarkovChainTreeTheorem` (the cited theorem, as a
-  proposition), `affineRate`, `readout`.
-* The three-state Pol II cycle of Theorem 2: `PolIIParams`.
-* Section 4: `Latent`, `IsQuasilinear`, `IsModelA`, `IsModelB`, `SeparatesCut`, `RadonWitness`,
-  `signMatrix`, `signRank`, `specNorm`, `ForsterBound` (the cited theorem, as a proposition).
-* The printed log-activity tables: `humanLogTable` (Table 3), `mouseLogTable` (Table 4).
+Outside the range for which a definition is meant, Lean still gives a value: a quotient by zero, the logarithm of zero and
+the infimum of the empty set of real numbers are `0`. The theorems name the range of all parameters.
 -/
 
 @[expose] public section
 
 namespace EnhancerChannels
 
+section Definitions
+
 open Matrix
 
 /-! ## Cross-ratio and Möbius maps -/
 
-/-- The cross-ratio `CR(y₁, y₂; y₃, y₄) = (y₁ - y₃)(y₂ - y₄) / ((y₁ - y₄)(y₂ - y₃))`. -/
+/-- The cross-ratio `CR(y₁, y₂; y₃, y₄) = (y₁ - y₃)(y₂ - y₄) / ((y₁ - y₄)(y₂ - y₃))`, for `y₁ ≠ y₄` and
+`y₂ ≠ y₃`. -/
 noncomputable def crossRatio (y₁ y₂ y₃ y₄ : ℝ) : ℝ :=
   (y₁ - y₃) * (y₂ - y₄) / ((y₁ - y₄) * (y₂ - y₃))
 
-/-- A real Möbius map `y ↦ (α y + β) / (γ y + δ)`, given by its four coefficients. -/
+/-- A real Möbius map `y ↦ (α y + β) / (γ y + δ)`, given by its four coefficients. The theorems ask for a determinant that is
+positive or not zero. -/
 structure Mobius where
   /-- the coefficient `α` -/
   α : ℝ
@@ -66,11 +70,11 @@ def det (g : Mobius) : ℝ := g.α * g.δ - g.β * g.γ
 /-- `g` has no pole on the set `S`: its denominator `γ y + δ` does not vanish there. -/
 def PoleFreeOn (g : Mobius) (S : Set ℝ) : Prop := ∀ y ∈ S, g.γ * y + g.δ ≠ 0
 
-/-- The composition `g ∘ h` (product of the coefficient matrices). -/
+/-- The composition `g ∘ h` away from poles (product of the coefficient matrices). -/
 def comp (g h : Mobius) : Mobius :=
   ⟨g.α * h.α + g.β * h.γ, g.α * h.β + g.β * h.δ, g.γ * h.α + g.δ * h.γ, g.γ * h.β + g.δ * h.δ⟩
 
-/-- The inverse map (adjugate coefficients `(δ, -β, -γ, α)`). -/
+/-- The inverse map, for `det g ≠ 0` and away from poles (adjugate coefficients `(δ, -β, -γ, α)`). -/
 def inv (g : Mobius) : Mobius := ⟨g.δ, -g.β, -g.γ, g.α⟩
 
 /-- Equality in `PGL₂(ℝ)`: the coefficient vectors are proportional by a nonzero scalar. -/
@@ -141,6 +145,27 @@ def CrossRatioInvariant (Y : Matrix ι κ ℝ) : Prop :=
 /-- The gauge map `ψ_{λ,s,V*}(v) = λ v / (1 - v / V*) + s` of the proof of Theorem 1B. -/
 noncomputable def gaugeMap (lam s Vstar v : ℝ) : ℝ := lam * v / (1 - v / Vstar) + s
 
+/-- For maps with `det g_p > 0`, the smallest pole beyond `V_max` of the shifted maps `v ↦ g_p(m₀ + v)`, and `+∞` if there is
+none: `V⁺_pole` in the proof of Theorem 1B. This is an extended real number. -/
+noncomputable def polePlus (g : κ → Mobius) (m₀ Vmax : ℝ) : EReal :=
+  sInf {x | ∃ p, ∃ v : ℝ, x = v ∧ Vmax < v ∧ (g p).γ * (m₀ + v) + (g p).δ = 0}
+
+/-- The pole of `v ↦ g(m₀ + v)` in the coordinate `x = ψ_{λ,0,V*}(v)`. The formula also covers a pole at `v = ∞`
+(`γ = 0`), which goes to `x = -λ V*`. There must be no pole at `v = V*`. -/
+noncomputable def gaugePole (g : Mobius) (m₀ lam Vstar : ℝ) : ℝ :=
+  -(lam * Vstar * (g.γ * m₀ + g.δ)) / (g.γ * (m₀ + Vstar) + g.δ)
+
+/-- The zero of `v ↦ g(m₀ + v)` in the coordinate `x = ψ_{λ,0,V*}(v)`. The formula also covers a zero at `v = ∞` (`α = 0`), which
+goes to `x = -λ V*`. There must be no zero at `v = V*`. -/
+noncomputable def gaugeZero (g : Mobius) (m₀ lam Vstar : ℝ) : ℝ :=
+  -(lam * Vstar * (g.α * m₀ + g.β)) / (g.α * (m₀ + Vstar) + g.β)
+
+/-- `s_max(λ, V*)`: the minimum over the promoters, at least one, of `|pole|` and, if the zero is negative, `|zero|`. -/
+noncomputable def sMax (g : κ → Mobius) (m₀ lam Vstar : ℝ) : ℝ :=
+  ⨅ p, min |gaugePole (g p) m₀ lam Vstar|
+    (if gaugeZero (g p) m₀ lam Vstar < 0 then |gaugeZero (g p) m₀ lam Vstar|
+      else |gaugePole (g p) m₀ lam Vstar|)
+
 /-! ## The kinetic tiers of Section 3 -/
 
 /-- `𝒴₄`: positive matrices whose columns each take at least `4` distinct values. -/
@@ -174,8 +199,8 @@ def HasStrictReversal (Y : Matrix ι κ ℝ) : Prop :=
 
 /-! ## Markov promoter graphs (Theorem 1A) -/
 
-/-- A finite directed Markov graph: states `V`, arcs `A`, each arc with a source and a target
-(parallel arcs and loops allowed). -/
+/-- A directed Markov graph: states `V`, arcs `A`, each arc with a source and a target (parallel arcs and loops allowed). The
+theorems assume finitely many states and arcs. -/
 structure MarkovGraph (V A : Type*) where
   /-- the source state of an arc -/
   src : A → V
@@ -190,39 +215,12 @@ variable {V A : Type*} [Fintype V] [DecidableEq V] [Fintype A] [DecidableEq A]
 def StronglyConnected (G : MarkovGraph V A) : Prop :=
   ∀ v w, Relation.ReflTransGen (fun x y => ∃ ℓ, G.src ℓ = x ∧ G.tgt ℓ = y) v w
 
-/-- One step towards the root along a choice `T` of outgoing arcs. -/
-def treeStep (G : MarkovGraph V A) (s : V) (T : {w // w ≠ s} → A) (w : V) : V :=
-  if h : w = s then s else G.tgt (T ⟨w, h⟩)
-
-/-- `T` is a directed spanning tree rooted at `s` (an in-arborescence): it picks one outgoing
-arc at every state `w ≠ s`, and following the picked arcs from any state reaches `s`. -/
-def IsInTree (G : MarkovGraph V A) (s : V) (T : {w // w ≠ s} → A) : Prop :=
-  (∀ w, G.src (T w) = w.1) ∧ ∀ w, ∃ n : ℕ, (G.treeStep s T)^[n] w = s
-
-open Classical in
-/-- The King–Altman (Kirchhoff) tree weight
-`ρ_s(k) = ∑_{T ∈ Θ_s} ∏_{ℓ ∈ T} k_ℓ` over the directed spanning trees rooted at `s`. -/
-noncomputable def kingAltmanWeight (G : MarkovGraph V A) (s : V) (k : A → ℝ) : ℝ :=
-  ∑ T ∈ Finset.univ.filter (fun T => G.IsInTree s T), ∏ w, k (T w)
-
-/-- The normaliser `Z(k) = ∑_s ρ_s(k)`. -/
-noncomputable def kingAltmanNormaliser (G : MarkovGraph V A) (k : A → ℝ) : ℝ :=
-  ∑ s, G.kingAltmanWeight s k
-
 /-- `π` is a stationary distribution for rates `k`: nonnegative, summing to `1`, and balancing
 the probability flux out of and into every state. -/
 def IsStationary (G : MarkovGraph V A) (k : A → ℝ) (π : V → ℝ) : Prop :=
   (∀ s, 0 ≤ π s) ∧ ∑ s, π s = 1 ∧
     ∀ s, ∑ ℓ ∈ Finset.univ.filter (fun ℓ => G.src ℓ = s), k ℓ * π s =
       ∑ ℓ ∈ Finset.univ.filter (fun ℓ => G.tgt ℓ = s), k ℓ * π (G.src ℓ)
-
-/-- The Markov chain tree theorem (Kirchhoff's matrix-tree theorem for Markov chains; cited in the
-paper as [KingAltman1956, Estrada2016]; for nonnegative rates with positive normaliser see
-P. De Leenheer, SIAM Review 62 (2020), Theorem 3, doi:10.1137/19M1265193), on the graph `G`: for
-nonnegative rates with positive normaliser, every stationary distribution is `π_s = ρ_s / Z`. -/
-def MarkovChainTreeTheorem (G : MarkovGraph V A) : Prop :=
-  ∀ k : A → ℝ, (∀ ℓ, 0 ≤ k ℓ) → 0 < G.kingAltmanNormaliser k →
-    ∀ π : V → ℝ, G.IsStationary k π → ∀ s, π s = G.kingAltmanWeight s k / G.kingAltmanNormaliser k
 
 /-- Rates `k_ℓ(u) = k⁰_ℓ + γ_ℓ u`, affine in the enhancer strength `u`. -/
 def affineRate (k₀ γ : A → ℝ) (u : ℝ) : A → ℝ := fun ℓ => k₀ ℓ + γ ℓ * u
@@ -299,8 +297,12 @@ def IsModelB (r : ℕ) (Y : Matrix ι κ ℝ) : Prop :=
     (∀ p, ∀ x ∈ convexHull ℝ (Set.range u), 0 < 1 + inner ℝ (c p) x) ∧
     ∀ e p, Y e p = (a p + inner ℝ (b p) (u e)) / (1 + inner ℝ (c p) (u e))
 
+/-- The cofactor dimension `r*(Y)`: the least `r` for which `Y` lies in the quasilinear `r`-cofactor class. Such an `r`
+exists for every `Y` (first part of `thm3A_radon_bound`), so the infimum is a minimum. -/
+noncomputable def cofactorDim (Y : Matrix ι κ ℝ) : ℕ := sInf {r | IsQuasilinear r Y}
+
 /-- Promoter `p` strictly separates the enhancer sets `A` and `B`, in one orientation or the
-other: `min_A Y_·p > max_B Y_·p` or `min_B Y_·p > max_A Y_·p`. -/
+other: `min_A Y_·p > max_B Y_·p` or `min_B Y_·p > max_A Y_·p`. The sets are meant to be nonempty. -/
 def SeparatesCut (Y : Matrix ι κ ℝ) (A B : Finset ι) (p : κ) : Prop :=
   (∀ a ∈ A, ∀ b ∈ B, Y b p < Y a p) ∨ (∀ a ∈ A, ∀ b ∈ B, Y a p < Y b p)
 
@@ -309,8 +311,9 @@ strictly separated by some promoter. -/
 def RadonWitness [DecidableEq ι] (Y : Matrix ι κ ℝ) (E₀ : Finset ι) : Prop :=
   ∀ A ⊆ E₀, A.Nonempty → (E₀ \ A).Nonempty → ∃ p, SeparatesCut Y A (E₀ \ A) p
 
-/-- The threshold sign matrix `S_ij = sgn(Y_{row i, col j} - t_{col j}) ∈ {-1, +1}` of a
-submatrix with rows `row : m → ι` and columns `col : n → κ`. -/
+/-- The threshold sign matrix `S_ij = sgn(Y_{row i, col j} - t_{col j})` of a submatrix with rows `row : m → ι` and columns
+`col : n → κ`, which may repeat. Its entries are `1` and `-1` if no entry of the submatrix meets its threshold, as Theorem 3B
+assumes. -/
 noncomputable def signMatrix {m n : Type*} (Y : Matrix ι κ ℝ) (t : κ → ℝ) (row : m → ι)
     (col : n → κ) : Matrix m n ℝ :=
   fun i j => ((SignType.sign (Y (row i) (col j) - t (col j)) : SignType) : ℝ)
@@ -325,11 +328,130 @@ noncomputable def specNorm {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (S : Matrix m n ℝ) : ℝ :=
   ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin S)‖
 
-/-- Forster's theorem [Forster2002], for the sign matrix `S ∈ {-1, +1}^{m × n}`:
-`sign-rank(S) ≥ √(mn) / ‖S‖_op`. -/
-def ForsterBound {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (S : Matrix m n ℝ) : Prop :=
-  Real.sqrt (Fintype.card m * Fintype.card n) / specNorm S ≤ signRank S
+/-! ## The projective profile-likelihood statistic (Theorem 4A) -/
+
+/-- The admissible pairs `(g, y)` of Theorem 4A: `y_e > 0`, `g ∈ PGL₂⁺(ℝ)` without a pole on `[min_e y_e, max_e y_e]`,
+and `g(y_e) > 0`. -/
+def AdmissiblePair (g : Mobius) (y : ι → ℝ) : Prop :=
+  (∀ e, 0 < y e) ∧ 0 < g.det ∧ g.PoleFreeOn (sampleHull y) ∧ ∀ e, 0 < g.eval (y e)
+
+/-- The weighted sum of squares of Theorem 4A for log-activities `Lp, Lq` with positive standard deviations `σp, σq`. -/
+noncomputable def projectiveObjective (Lp Lq σp σq : ι → ℝ) (g : Mobius) (y : ι → ℝ) : ℝ :=
+  ∑ e, ((Lp e - Real.log (y e)) ^ 2 / σp e ^ 2 + (Lq e - Real.log (g.eval (y e))) ^ 2 / σq e ^ 2)
+
+/-- The exact symmetric projective profile-likelihood statistic `Q_PGL(p, q)`: the infimum of the weighted sum of squares
+over all admissible pairs, for positive standard deviations. -/
+noncomputable def profileStatistic (Lp Lq σp σq : ι → ℝ) : ℝ :=
+  sInf {x | ∃ (g : Mobius) (y : ι → ℝ), AdmissiblePair g y ∧ x = projectiveObjective Lp Lq σp σq g y}
+
+/-- The chi-square law with `k` degrees of freedom: the law of `∑ z_i²` for `k` independent standard normal variables. -/
+noncomputable def chiSquare (k : ℕ) : MeasureTheory.Measure ℝ :=
+  (MeasureTheory.Measure.pi fun _ : Fin k => ProbabilityTheory.gaussianReal 0 1).map fun z => ∑ i, z i ^ 2
+
+instance isProbabilityMeasure_chiSquare (k : ℕ) : MeasureTheory.IsProbabilityMeasure (chiSquare k) :=
+  (MeasureTheory.Measure.isProbabilityMeasure_map_iff
+    (by fun_prop : Measurable fun z : Fin k → ℝ => ∑ i, z i ^ 2).aemeasurable).2 inferInstance
+
+/-! ## Detection thresholds (Theorem 4B) -/
+
+/-- The law of the log-activity table with mean `L`: independent entries `N(L e p, σ²/B)`, the noise of a mean over `B ≥ 1`
+barcodes. -/
+noncomputable def observationLaw (σ : ℝ) (B : ℕ) (L : ι → κ → ℝ) : MeasureTheory.Measure (ι → κ → ℝ) :=
+  MeasureTheory.Measure.pi fun e => MeasureTheory.Measure.pi fun p =>
+    ProbabilityTheory.gaussianReal (L e p) (Real.toNNReal (σ ^ 2 / B))
+
+/-- There is a (possibly randomized) test `φ` of `H₀` against `H₁` with both error probabilities at most `α`, for every mean
+table in `H₀` and in `H₁`. `φ x` is the probability of rejecting `H₀` when `x` is observed. -/
+def HasTest (σ : ℝ) (B : ℕ) (H₀ H₁ : Set (ι → κ → ℝ)) (α : ℝ) : Prop :=
+  ∃ φ : (ι → κ → ℝ) → ℝ, Measurable φ ∧ (∀ x, 0 ≤ φ x ∧ φ x ≤ 1) ∧
+    (∀ L ∈ H₀, ∫ x, φ x ∂(observationLaw σ B L) ≤ α) ∧
+    ∀ L ∈ H₁, ∫ x, (1 - φ x) ∂(observationLaw σ B L) ≤ α
+
+/-- The minimax detection threshold: the infimum of the margins `δ > 0` for which `H₀` can be tested against `H₁ δ` with both
+errors at most `α`. The theorems prove that there is such a margin. -/
+noncomputable def detectionThreshold (σ : ℝ) (B : ℕ) (H₀ : Set (ι → κ → ℝ)) (H₁ : ℝ → Set (ι → κ → ℝ)) (α : ℝ) :
+    ℝ :=
+  sInf {δ | 0 < δ ∧ HasTest σ B H₀ (H₁ δ) α}
+
+/-- The log-activity tables of the activating one-dimensional models: `exp(L)` lies in Tier 2B. -/
+def activatingNull : Set (ι → κ → ℝ) := {L | (fun e p => Real.exp (L e p)) ∈ (Tier2B : Set (Matrix ι κ ℝ))}
+
+/-- The same for weakly non-decreasing responses. -/
+def activatingNullWeak : Set (ι → κ → ℝ) :=
+  {L | (fun e p => Real.exp (L e p)) ∈ (Tier2BWeak : Set (Matrix ι κ ℝ))}
+
+/-- A swap with log-margin `δ > 0` on the quadruple `(e₁, e₂, p, q)`: `e₁` is above `e₂` by at least `δ` in column `p` and below it
+by at least `δ` in column `q`. -/
+def SwapWithMargin (L : ι → κ → ℝ) (δ : ℝ) (e₁ e₂ : ι) (p q : κ) : Prop :=
+  δ ≤ L e₁ p - L e₂ p ∧ δ ≤ L e₂ q - L e₁ q
+
+/-- Pre-selected columns and orientations for the bipartitions of `d + 1` enhancers: column `k` has the high side `A k`, and
+every bipartition into two nonempty parts belongs to exactly one column. So there are `2^d - 1` distinct columns. -/
+def IsOrientedCutSystem {d : ℕ} (A : κ → Finset (Fin (d + 1))) : Prop :=
+  (∀ k, (A k).Nonempty ∧ (A k)ᶜ.Nonempty) ∧
+    ∀ S : Finset (Fin (d + 1)), S.Nonempty → Sᶜ.Nonempty → ∃! k, A k = S ∨ A k = Sᶜ
+
+/-- The null hypothesis of Theorem 4B(2): `exp(L)` is a Model A table with at most `d - 1` cofactors. -/
+def modelANull (d : ℕ) : Set (Fin (d + 1) → κ → ℝ) :=
+  {L | ∃ r ≤ d - 1, IsModelA r (fun e p => Real.exp (L e p))}
+
+/-- The alternative of Theorem 4B(2): `r* ≥ d`, and in every column `k` each enhancer of `A k` is
+above each other one by at least the log-margin `δ > 0`. For an oriented cut system this separates every bipartition. -/
+def radonAlternative {d : ℕ} (A : κ → Finset (Fin (d + 1))) (δ : ℝ) : Set (Fin (d + 1) → κ → ℝ) :=
+  {L | d ≤ cofactorDim (fun e p => Real.exp (L e p) : Matrix (Fin (d + 1)) κ ℝ) ∧
+    ∀ k, ∀ a ∈ A k, ∀ b ∉ A k, δ ≤ L a k - L b k}
+
+/-! ## Response functions of one promoter (Theorem 1A) -/
+
+/-- The activating subclass of Theorem 1A as functions of the enhancer strength `u ≥ 0`:
+`(a + b u)/(1 + c u)` with `a, b, c ≥ 0` and `b - a c > 0`. -/
+def activatingResponses : Set (NNReal → ℝ) :=
+  {f | ∃ a b c : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ 0 < b - a * c ∧ ∀ u : NNReal, f u = (a + b * u) / (1 + c * u)}
+
+/-- Multiplicative scaling `b u` with `b > 0`. -/
+def multiplicativeResponses : Set (NNReal → ℝ) := {f | ∃ b : ℝ, 0 < b ∧ ∀ u : NNReal, f u = b * u}
+
+/-- Additive basal-plus-enhancer scaling `a + b u` with `a ≥ 0` and `b > 0`. -/
+def additiveResponses : Set (NNReal → ℝ) := {f | ∃ a b : ℝ, 0 ≤ a ∧ 0 < b ∧ ∀ u : NNReal, f u = a + b * u}
+
+/-- Two-state telegraph bursting: `r k_on / (k_on + k_off)` with `k_on = k₀ + γ u`, `r, γ, k_off > 0` and `k₀ ≥ 0`. -/
+def telegraphResponses : Set (NNReal → ℝ) :=
+  {f | ∃ r k₀ γ kOff : ℝ, 0 < r ∧ 0 ≤ k₀ ∧ 0 < γ ∧ 0 < kOff ∧
+    ∀ u : NNReal, f u = r * (k₀ + γ * u) / (k₀ + γ * u + kOff)}
+
+/-- Equilibrium Shea–Ackers recruitment at a single site: `(r₀ + r₁ K u)/(1 + K u)` with `r₁ > r₀ ≥ 0` and `K > 0`. -/
+def sheaAckersResponses : Set (NNReal → ℝ) :=
+  {f | ∃ r₀ r₁ K : ℝ, 0 ≤ r₀ ∧ r₀ < r₁ ∧ 0 < K ∧ ∀ u : NNReal, f u = (r₀ + r₁ * K * u) / (1 + K * u)}
+
+/-- The hypotheses of Theorem 1A(1) on one promoter: a strongly connected graph, the enhancer acts linearly, with nonnegative
+intercept and slope, on arcs out of the one state `uStar`, all other arcs have positive constant rates, and the readout weights are nonnegative. Arcs that leave
+`uStar` without enhancer input have `γ = 0`. -/
+structure IsSingleStateInput {V A : Type*} [Fintype V] [DecidableEq V] [Fintype A] [DecidableEq A]
+    (G : MarkovGraph V A) (uStar : V) (k₀ γ : A → ℝ) (r : V → ℝ) (φ : A → ℝ) : Prop where
+  connected : G.StronglyConnected
+  input : ∀ ℓ, G.src ℓ = uStar → 0 ≤ k₀ ℓ ∧ 0 ≤ γ ℓ
+  other : ∀ ℓ, G.src ℓ ≠ uStar → 0 < k₀ ℓ ∧ γ ℓ = 0
+  readout_nonneg : (∀ s, 0 ≤ r s) ∧ ∀ ℓ, 0 ≤ φ ℓ
+
+/-- The responses of driven promoter cycles with input at a single state (Theorem 1A(1)), for graphs whose arcs join different
+states: the readout at the stationary distribution, as a function of `u ≥ 0`. -/
+def cycleResponses : Set (NNReal → ℝ) :=
+  {f | ∃ (S N : ℕ) (G : MarkovGraph (Fin S) (Fin N)) (uStar : Fin S) (k₀ γ : Fin N → ℝ) (r : Fin S → ℝ)
+      (φ : Fin N → ℝ), (∀ ℓ, G.src ℓ ≠ G.tgt ℓ) ∧ IsSingleStateInput G uStar k₀ γ r φ ∧
+      ∀ u : NNReal, ∃ π, G.IsStationary (MarkovGraph.affineRate k₀ γ u) π ∧
+        f u = G.readout r φ (MarkovGraph.affineRate k₀ γ u) π}
+
+/-! ## Calibration links (Theorem 5) -/
+
+/-- The matrix `K` of the proof of Theorem 5, `(1, x', y', x'y') ↦ (C_p x' + D_p)(C_q y' + D_q) (1, x, y, xy)`, as a map of null
+vectors. For links with positive determinant and without a pole on the interval of their column, `c` is a null relation in the
+old coordinates iff `calibrationMatrix h_p h_q *ᵥ c` is one in the new. -/
+def calibrationMatrix (hp hq : Mobius) : Matrix (Fin 4) (Fin 4) ℝ :=
+  let a := hp.inv; let b := hq.inv
+  !![a.δ * b.δ, a.β * b.δ, a.δ * b.β, a.β * b.β;
+     a.γ * b.δ, a.α * b.δ, a.γ * b.β, a.α * b.β;
+     a.δ * b.γ, a.β * b.γ, a.δ * b.α, a.β * b.α;
+     a.γ * b.γ, a.α * b.γ, a.γ * b.α, a.α * b.α]
 
 /-! ## The printed log-activity tables -/
 
@@ -347,5 +469,7 @@ noncomputable def mouseLogTable : Matrix (Fin 4) (Fin 6) ℝ :=
      -1.498, -2.945, -2.847, -3.543, 0.396, 0.327;
      1.991, -0.087, -1.989, -2.661, 0.457, -3.470;
      0.370, -3.289, -2.178, -0.348, -1.004, -2.423]
+
+end Definitions
 
 end EnhancerChannels

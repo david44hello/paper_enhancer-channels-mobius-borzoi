@@ -44,7 +44,7 @@ private lemma exists_threshold_between {A B : Finset ι} (hA : A.Nonempty) (hB :
 /-- The core of Theorem 3A: if the strict level sets of `G` at `t` are convex inside the hull of
 the latent points, then the convex hulls of a set `S` of points above `t` and a set `T` of points
 below `t` cannot meet. -/
-private lemma hulls_disjoint_of_threshold {r : ℕ} {u : ι → Latent r} {G : Latent r → ℝ} {t : ℝ}
+lemma hulls_disjoint_of_threshold {r : ℕ} {u : ι → Latent r} {G : Latent r → ℝ} {t : ℝ}
     (hconv : Convex ℝ {x | x ∈ convexHull ℝ (Set.range u) ∧ t < G x} ∧
       Convex ℝ {x | x ∈ convexHull ℝ (Set.range u) ∧ G x < t})
     {S T : Set ι} (hS : ∀ i ∈ S, t < G (u i)) (hT : ∀ j ∈ T, G (u j) < t) {x : Latent r}

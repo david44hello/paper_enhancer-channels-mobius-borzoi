@@ -4,11 +4,10 @@ module
 public import EnhancerChannels.Defs.Basic
 
 /-!
-# Theorem 3B: the sign-rank bound and the Forster consequence
+# Theorem 3B: the sign-rank bound for Models A and B
 
 * `thm3B_signRank_le_proved`: under Model A or Model B with `r` cofactors, every threshold sign
   matrix `S(t)` of a submatrix avoiding the thresholds has sign-rank at most `r + 1`.
-* `thm3B_forster_proved`: with Forster's bound `hF` (a hypothesis), `⌈√(mn)/‖S(t)‖⌉ - 1 ≤ r`.
 
 Route: in both models we exhibit one matrix `M_ij = ⟪W_j, U_i⟫ + z_j` with the signs of `S(t)`;
 it factors through `ℝ^r ⊕ ℝ`, so `rank M ≤ r + 1`, and `signRank` is an `sInf` over `ℕ`.
@@ -160,25 +159,6 @@ theorem thm3B_signRank_le_proved {m n : Type*} [Fintype m] [Fintype n] (r : ℕ)
     fun i j => ?_⟩) (rank_inner_add_le r U W z)
   simp only [signMatrix, Matrix.of_apply, sign_signType_cast]
   exact hsign i j
-
-/-- **Theorem 3B**, Forster bound: with Forster's theorem `hF` for the sign matrix `S(t)`, any
-Model A or Model B realization with `r` cofactors has `r ≥ ⌈√(mn)/‖S(t)‖_op⌉ - 1`. -/
-theorem thm3B_forster_proved {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n] (r : ℕ)
-    (Y : Matrix ι κ ℝ) (t : κ → ℝ) (row : m → ι) (col : n → κ)
-    (havoid : ∀ i j, Y (row i) (col j) ≠ t (col j))
-    (hF : ForsterBound (signMatrix Y t row col)) (hmodel : IsModelA r Y ∨ IsModelB r Y) :
-    ⌈Real.sqrt (Fintype.card m * Fintype.card n) / specNorm (signMatrix Y t row col)⌉ - 1
-      ≤ (r : ℤ) := by
-  have hle := thm3B_signRank_le_proved r Y t row col havoid hmodel
-  have hleR : ((signRank (signMatrix Y t row col) : ℕ) : ℝ) ≤ (r : ℝ) + 1 := by
-    exact_mod_cast hle
-  have hbound : Real.sqrt (Fintype.card m * Fintype.card n) /
-      specNorm (signMatrix Y t row col) ≤ (((r : ℤ) + 1 : ℤ) : ℝ) := by
-    unfold ForsterBound at hF
-    push_cast
-    linarith
-  have hceil := Int.ceil_le.2 hbound
-  omega
 
 end Radon
 

@@ -1,7 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import EnhancerChannels.Defs.Basic
+public import EnhancerChannels.Defs.Trees
 public import Mathlib.Algebra.Polynomial.BigOperators
 public import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
@@ -10,13 +10,13 @@ public import Mathlib.Algebra.Polynomial.Eval.Coeff
 /-!
 # Theorem 1A: King–Altman rational collapse (proofs)
 
-Proofs of `thm1A_rational_collapse` and `thm1A_multistate_degree` of `Paper/Statements.lean`.
+The formulas in `thm1A_single_state` and `thm1A_multistate` of `Paper/Statements.lean`.
 
 Route. The rate of every arc is the polynomial `k⁰_ℓ + γ_ℓ X` evaluated at `u`; each tree weight
 `ρ_s` is then a polynomial (`weightPoly`) with nonnegative coefficients. In a tree rooted at `s`
 only the arcs leaving the states of `U \ {s}` carry an `X`, so `deg ρ_s ≤ |U \ {s}|`. The
 numerator `∑ r_s ρ_s + ∑ φ_ℓ k_ℓ ρ_{src ℓ}` and the normaliser `∑ ρ_s` therefore have degree at
-most `|U|`. The cited Markov chain tree theorem `hMCT` gives `π = ρ / Z`, so the readout is
+most `|U|`. The Markov chain tree theorem `hMCT` gives `π = ρ / Z`, so the readout is
 numerator / normaliser. Positivity of `Z` comes from an in-tree built from strong connectivity
 (`exists_isInTree`). For `U = {u⋆}` the degree is at most `1`, which gives `(a + b u)/(1 + c u)`.
 -/

@@ -107,7 +107,7 @@ theorem table3_human_radon_proved :
     ∀ r : ℕ, r ≤ 1 → ¬ IsQuasilinear r (fun e p => Real.exp (humanLogTable e p)) := by
   have hW : RadonWitness (fun e p => Real.exp (humanLogTable e p)) Finset.univ :=
     ((thm5_ordinal_invariance_proved humanLogTable (fun _ => Real.exp)
-      (fun _ => Real.exp_strictMono)).2.2 Finset.univ).mpr human_log_witness
+      (fun _ => Real.exp_strictMono.strictMonoOn _)).2.2 Finset.univ).mpr human_log_witness
   exact ⟨hW, fun r hr =>
     thm3A_radon_bound_proved _ 2 le_rfl Finset.univ (by simp) hW r (by omega)⟩
 
@@ -119,7 +119,7 @@ theorem table4_mouse_radon_proved :
     ∀ r : ℕ, r ≤ 2 → ¬ IsQuasilinear r (fun e p => Real.exp (mouseLogTable e p)) := by
   have hW : RadonWitness (fun e p => Real.exp (mouseLogTable e p)) Finset.univ :=
     ((thm5_ordinal_invariance_proved mouseLogTable (fun _ => Real.exp)
-      (fun _ => Real.exp_strictMono)).2.2 Finset.univ).mpr mouse_log_witness
+      (fun _ => Real.exp_strictMono.strictMonoOn _)).2.2 Finset.univ).mpr mouse_log_witness
   exact ⟨hW, fun r hr =>
     thm3A_radon_bound_proved _ 3 (by norm_num) Finset.univ (by simp) hW r (by omega)⟩
 

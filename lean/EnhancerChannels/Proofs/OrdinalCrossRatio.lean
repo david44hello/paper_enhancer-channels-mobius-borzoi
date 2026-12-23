@@ -28,13 +28,13 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
 set_option linter.unusedSectionVars false
 
 /-- **Theorem 5(1)**: strict `2 × 2` rank reversals and Radon-bipartition witnesses are unchanged
-under arbitrary strictly increasing calibration links `h_p`. -/
+under calibration links `h_p` that increase strictly on the values of column `p`. -/
 theorem thm5_ordinal_invariance_proved (Y : Matrix ι κ ℝ) (h : κ → ℝ → ℝ)
-    (hh : ∀ p, StrictMono (h p)) :
+    (hh : ∀ p, StrictMonoOn (h p) (Set.range fun e => Y e p)) :
     (HasStrictReversal (fun e p => h p (Y e p)) ↔ HasStrictReversal Y) ∧
     (∀ A B p, SeparatesCut (fun e p => h p (Y e p)) A B p ↔ SeparatesCut Y A B p) ∧
     (∀ E₀, RadonWitness (fun e p => h p (Y e p)) E₀ ↔ RadonWitness Y E₀) := by
-  have hlt : ∀ p a b, h p a < h p b ↔ a < b := fun p _ _ => (hh p).lt_iff_lt
+  have hlt : ∀ p a b, h p (Y a p) < h p (Y b p) ↔ Y a p < Y b p := fun p a b => (hh p).lt_iff_lt ⟨a, rfl⟩ ⟨b, rfl⟩
   have hsep : ∀ A B p, SeparatesCut (fun e p => h p (Y e p)) A B p ↔ SeparatesCut Y A B p := by
     intro A B p
     simp only [SeparatesCut, hlt]

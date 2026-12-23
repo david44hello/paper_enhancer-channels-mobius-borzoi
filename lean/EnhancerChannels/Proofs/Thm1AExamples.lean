@@ -6,7 +6,7 @@ public import EnhancerChannels.Defs.Basic
 /-!
 # Theorem 1A: the repressing and activating examples (proofs)
 
-Proofs of `thm1A_repressing_example` and `thm1A_activating_examples` of
+The formula in `thm1A_repressing_example` and one step of `thm1A_activating_subclass` of
 `Paper/Statements.lean`. Both are direct algebra; the repressing example uses only the balance
 equation at state `A` and the normalisation `π_A + π_B = 1`.
 -/

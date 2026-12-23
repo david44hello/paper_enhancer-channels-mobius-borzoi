@@ -1,7 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import EnhancerChannels.Defs.Basic
+public import EnhancerChannels.Defs.Trees
 public import Mathlib.Dynamics.PeriodicPts.Defs
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -12,7 +12,7 @@ public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 # The Markov chain tree theorem
 
 We prove `MarkovChainTreeTheorem G` for every finite Markov graph `G`, from the definitions of
-`IsInTree`, `kingAltmanWeight`, `kingAltmanNormaliser` and `IsStationary` in `Defs/Basic.lean`.
+`IsInTree`, `kingAltmanWeight`, `kingAltmanNormaliser` and `IsStationary` in `Defs/Trees.lean` and `Defs/Basic.lean`.
 
 * **Balance.** For all rates `k` and every state `s`,
   `(∑_{ℓ : s → ·} k ℓ) ρ_s = ∑_{ℓ : · → s} k ℓ ρ_{src ℓ}`. Both sides equal the sum, over all
